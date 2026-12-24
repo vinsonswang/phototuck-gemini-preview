@@ -1,9 +1,21 @@
 (function () {
   'use strict';
 
-  // Register PWA Service Worker when served over HTTP(S)
+  // Register PWA Service Worker when served over HTTP(S) with auto-update check
   if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      if (reg && typeof reg.update === 'function') reg.update().catch(() => {});
+    }).catch(() => {});
+    let swRefreshed = false;
+    if (typeof navigator.serviceWorker.addEventListener === 'function') {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swRefreshed) return;
+        swRefreshed = true;
+        if (window.location && typeof window.location.reload === 'function') {
+          window.location.reload();
+        }
+      });
+    }
   }
 
   // Detect iOS standalone PWA or mobile viewport
@@ -33,9 +45,13 @@
   // ---------- Central Reactive State ----------
   function createInitialState() {
     const seed = clone(window.PHOTOTUCK_SEED);
+    const savedTheme = (() => {
+      try { return localStorage.getItem('phototuck_theme'); } catch (e) { return null; }
+    })();
+    const initDark = savedTheme ? savedTheme === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     return {
       tab: 'cleanup', // 'cleanup' | 'review' | 'compress' | 'albums'
-      dark: !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches),
+      dark: initDark,
       seMode: false,
       pureWindow: false,
       limitedAccess: false,
@@ -247,9 +263,19 @@
       heart: `<svg ${s}><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21z"/></svg>`,
       heartFill: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="#FF2D55" stroke="#FF2D55" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21z"/></svg>`,
       chevron: `<svg ${s}><polyline points="9 18 15 12 9 6"/></svg>`,
-      grid: `<svg ${s}><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`
+      grid: `<svg ${s}><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+      sun: `<svg ${s}><circle cx="12" cy="12" r="4.2"/><line x1="12" y1="2.5" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.5"/><line x1="4.22" y1="4.22" x2="5.98" y2="5.98"/><line x1="18.02" y1="18.02" x2="19.78" y2="19.78"/><line x1="2.5" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.5" y2="12"/><line x1="4.22" y1="19.78" x2="5.98" y2="18.02"/><line x1="18.02" y1="5.98" x2="19.78" y2="4.22"/></svg>`,
+      moon: `<svg ${s}><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`
     };
     return icons[name] || '';
+  }
+
+  function renderThemeButton() {
+    return `
+      <button class="theme-pill-btn ${S.dark ? 'is-dark' : ''}" onclick="APP.toggleTheme()" aria-label="${S.dark ? '切换为浅色模式' : '切换为深色模式'}" title="${S.dark ? '切换为浅色模式' : '切换为深色模式'}">
+        ${S.dark ? iconSvg('sun', 16) : iconSvg('moon', 15)}
+      </button>
+    `;
   }
 
   function renderPendingButton() {
@@ -261,6 +287,10 @@
         ${count > 0 ? `<span class="pending-badge">${count}</span>` : ''}
       </button>
     `;
+  }
+
+  function renderTopbarRight() {
+    return `<div class="topbar-right">${renderThemeButton()}${renderPendingButton()}</div>`;
   }
 
   // ---------- Render Top Bar ----------
@@ -292,7 +322,7 @@
       `;
     }
 
-    el.innerHTML = `<div class="topbar-left">${leftHtml}</div>${renderPendingButton()}`;
+    el.innerHTML = `<div class="topbar-left">${leftHtml}</div>${renderTopbarRight()}`;
   }
 
   // ---------- Render Bottom Tab Bar ----------
@@ -1119,7 +1149,7 @@
             <button class="icon-pill-btn" onclick="APP.closeSubpage()">${iconSvg('back', 16)}<span>清理</span></button>
             <span class="topbar-title">${titles[kind] || kind}</span>
           </div>
-          ${renderPendingButton()}
+          ${renderTopbarRight()}
         </div>
 
         <div class="scroll-page no-scrollbar" style="padding-bottom:18px;">
@@ -1247,7 +1277,7 @@
             <button class="icon-pill-btn" onclick="APP.closeSubpage()">${iconSvg('back', 16)}<span>返回</span></button>
             <span class="topbar-title">${escapeHtml(title)}</span>
           </div>
-          ${renderPendingButton()}
+          ${renderTopbarRight()}
         </div>
 
         <div class="scroll-page no-scrollbar" style="padding-bottom:18px;">
@@ -1866,7 +1896,9 @@
 
     toggleTheme() {
       S.dark = !S.dark;
+      try { localStorage.setItem('phototuck_theme', S.dark ? 'dark' : 'light'); } catch (e) {}
       render();
+      toast(S.dark ? '已切换为深色模式' : '已切换为浅色模式');
     },
 
     toggleSE() {

@@ -1,10 +1,10 @@
-const CACHE_NAME = 'phototuck-gemini-v2';
+const CACHE_NAME = 'phototuck-gemini-v3';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './data.js',
-  './app.js',
+  './styles.css?v=3',
+  './data.js?v=3',
+  './app.js?v=3',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
@@ -43,8 +43,19 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Network-first strategy: online visits always receive latest updates immediately;
+// offline visits gracefully fall back to cached assets.
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

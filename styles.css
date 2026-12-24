@@ -399,6 +399,36 @@ body.pure-window .toast-capsule {
   flex: 1;
 }
 
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.theme-pill-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--indigo);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+  transition: transform 0.12s, background 0.18s, color 0.18s;
+}
+
+.theme-pill-btn.is-dark {
+  color: var(--amber);
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.theme-pill-btn:active { transform: scale(0.92); }
+
 .topbar-title {
   font-size: 17px;
   font-weight: 700;
