@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>收好相册 · PhotoTuck</title>
+
+  <!-- Native iOS Standalone PWA Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="收好相册·G" />
+  <meta name="theme-color" content="#F5F4F0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="workspace">
+    <!-- Interactive iPhone App Stage -->
+    <div class="phone-stage">
+      <div id="phone-bezel" class="phone-bezel">
+        <div class="dynamic-island"></div>
+        <div id="app-root" class="app-root">
+          <!-- Desktop-only simulated iOS status bar -->
+          <div class="sim-status-bar">
+            <span>13:24</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="2.8" height="4" rx="0.8"/><rect x="4.2" y="5" width="2.8" height="6" rx="0.8"/><rect x="8.4" y="2.5" width="2.8" height="8.5" rx="0.8"/><rect x="12.6" y="0" width="2.8" height="11" rx="0.8"/></svg>
+              <svg width="23" height="11" viewBox="0 0 23 11" fill="none"><rect x="0.6" y="0.6" width="18.6" height="9.8" rx="2.5" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.1"/><rect x="2.3" y="2.3" width="14.5" height="6.4" rx="1.2" fill="currentColor"/><path d="M21 3.6V7.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <!-- Unified Fixed Top Bar -->
+          <div id="ios-topbar" class="ios-topbar"></div>
+
+          <!-- Main Content Canvas -->
+          <div id="app-main" class="app-main"></div>
+
+          <!-- Floating Liquid Glass Bottom TabBar -->
+          <div id="tabbar-wrap" class="tabbar-wrap"></div>
+
+          <!-- Subpage Navigation Stack Layer -->
+          <div id="subpage-host"></div>
+
+          <!-- Modal Bottom Sheet Host -->
+          <div id="sheet-host"></div>
+
+          <!-- Simulated iOS System Alert Host -->
+          <div id="alert-host"></div>
+
+          <!-- Floating Toast Host -->
+          <div id="toast-host"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop Companion Control & 6-Scenario Validator Panel (Auto-hidden on iPhone / Standalone PWA) -->
+    <aside class="desktop-panel no-scrollbar" aria-label="桌面体验与情境校验面板">
+      <div class="desk-card">
+        <h1 class="desk-title">收好相册 · Gemini 独立交互稿</h1>
+        <p class="desk-sub">
+          清理 / 选片 / 瘦身 / 相簿四栏架构。支持真实手势拖拽、交互胶片条自由对比、OCR 车票差异高亮与两步安全压缩。
+        </p>
+        <div class="desk-controls">
+          <button id="btn-theme" class="desk-chip" onclick="APP.toggleTheme()">深色模式</button>
+          <button id="btn-size" class="desk-chip" onclick="APP.toggleSE()">切换 SE 小屏</button>
+          <button id="btn-pure" class="desk-chip" onclick="APP.togglePureWindow()">纯净应用窗口</button>
+          <button id="btn-gesture-mode" class="desk-chip" onclick="APP.toggleGestureMode()">手势：左删右留</button>
+          <button class="desk-chip" onclick="APP.resetAll()">重置样片</button>
+        </div>
+      </div>
+
+      <div class="desk-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <strong style="font-size:14px;">边界条件模拟开关</strong>
+          <span style="font-size:11px;color:var(--text-2);">随时叠加验证</span>
+        </div>
+        <div class="desk-controls">
+          <button id="sim-limited" class="desk-chip" onclick="APP.toggleLimited()">有限授权（仅6项）</button>
+          <button id="sim-restart" class="desk-chip" onclick="APP.simulateRestart()">模拟中途重启</button>
+          <button id="sim-revisit" class="desk-chip" onclick="APP.simulateRevisit()">模拟3天后(+1/-1)</button>
+          <button id="sim-lowdisk" class="desk-chip" onclick="APP.toggleLowDisk()">模拟剩余空间紧张</button>
+          <button id="sim-pro" class="desk-chip" onclick="APP.togglePro()">切换 Pro 状态</button>
+        </div>
+      </div>
+
+      <div class="desk-card">
+        <strong style="font-size:14px;">6 大检验情境一键直达</strong>
+        <p class="desk-sub" style="margin-top:2px;">点击任意任务跳转起点并演示追加条件：</p>
+
+        <button class="scenario-btn" onclick="APP.runScenario(1)">
+          <div class="s-head"><span>1. 拍视频前看真实可腾空间</span><span class="s-tag">清理</span></div>
+          <div class="s-desc">检查设备可用、本机估算与 iCloud 未知项；试试叠加「有限授权」和「模拟中途重启」。</div>
+        </button>
+
+        <button class="scenario-btn" onclick="APP.runScenario(2)">
+          <div class="s-head"><span>2. 找去年车票（12A/13A）与当天合影</span><span class="s-tag">搜索+行程</span></div>
+          <div class="s-desc">搜「车票」看 OCR 差异标红，从详情一键找同日无地点合影，并在相簿区分两次京都行程。</div>
+        </button>
+
+        <button class="scenario-btn" onclick="APP.runScenario(3)">
+          <div class="s-head"><span>3. 来回对比合影 → 加家人 → 只撤本次</span><span class="s-tag">选片</span></div>
+          <div class="s-desc">用下方胶片条自由前后看，下滑将两张合影收进「家人」（一张原已在内），再点撤回核对原关系。</div>
+        </button>
+
+        <button class="scenario-btn" onclick="APP.runScenario(4)">
+          <div class="s-head"><span>4. 本月只理截图，过几天回访新增</span><span class="s-tag">增量回访</span></div>
+          <div class="s-desc">进 2026年12月 点「本月告一段落」，再点「模拟3天后(+1/-1)」，总数不变仍精准标出新增项。</div>
+        </button>
+
+        <button class="scenario-btn" onclick="APP.runScenario(5)">
+          <div class="s-head"><span>5. 只删本次所选，不动待删除旧项</span><span class="s-tag">删除边界</span></div>
+          <div class="s-desc">保留待删除箱旧项，勾选跨分类项并覆盖整组最后一份，体验整组警告与「模拟系统拒绝」。</div>
+        </button>
+
+        <button class="scenario-btn" onclick="APP.runScenario(6)">
+          <div class="s-head"><span>6. 演出视频发朋友留声 vs 腾空间</span><span class="s-tag">瘦身</span></div>
+          <div class="s-desc">体验留声试压对比、剩余空间紧张分批、两份结果明示、同画面异解说预警及实况转静态后果。</div>
+        </button>
+      </div>
+
+      <div class="desk-card">
+        <strong style="font-size:13px;">导出到 iPhone / Mac 桌面体验</strong>
+        <p class="desk-sub" style="margin-top:4px;">
+          双击同目录的 <code>启动手机与桌面体验.command</code>，在 iPhone Safari 打开局域网地址 → 点底部「分享 → 添加到主屏幕」，即可全屏无地址栏像原生 App 一样运行（Mac Safari 可点「文件 → 添加到程序坞」）。
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
