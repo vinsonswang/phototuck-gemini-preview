@@ -1383,3 +1383,48 @@ html.dark .space-hero {
 .ios-switch.on .ios-switch-knob {
   transform: translateX(19px);
 }
+
+/* ---------- v5 additions ---------- */
+.photo-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+.photo-grid-4 .grid-cell { border-radius: 8px; }
+.photo-grid-4 .grid-check { width: 20px; height: 20px; font-size: 11px; top: 4px; right: 4px; }
+
+.float-cta {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: calc(80px + var(--safe-bottom));
+  z-index: 20;
+  padding: 8px;
+  border-radius: 22px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-glass);
+}
+
+.month-card.is-done { border-color: var(--green); }
+.month-card.is-done .month-cover img { opacity: 0.55; }
+.month-card.is-done .done-pill { font-size: 11.5px; padding: 4px 9px; }
+
+.me-hero {
+  background: linear-gradient(135deg, #3B5BDB 0%, #7048E8 100%);
+  color: #fff;
+  border: none;
+}
+.me-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.me-num { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.me-lab { font-size: 11px; opacity: 0.86; margin-top: 1px; }
+
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }

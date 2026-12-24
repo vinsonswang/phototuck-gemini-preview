@@ -88,6 +88,9 @@
       compressQuality: 75,
       compressVideoPreset: '1080p', // '1080p' | '720p'
       compressSplit: 0.52,
+      compressTarget: null,
+      compressLastBatch: 0,
+      compressRemaining: 0,
       compressTrialActive: false,
       compressCopies: [], // { sourceId, copyTitle, origMB, copyMB, hasAudio, isLiveStill }
 
@@ -260,7 +263,8 @@
       chevron: `<svg ${s}><polyline points="9 18 15 12 9 6"/></svg>`,
       grid: `<svg ${s}><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
       sun: `<svg ${s}><circle cx="12" cy="12" r="4.2"/><line x1="12" y1="2.5" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.5"/><line x1="4.22" y1="4.22" x2="5.98" y2="5.98"/><line x1="18.02" y1="18.02" x2="19.78" y2="19.78"/><line x1="2.5" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.5" y2="12"/><line x1="4.22" y1="19.78" x2="5.98" y2="18.02"/><line x1="18.02" y1="5.98" x2="19.78" y2="4.22"/></svg>`,
-      moon: `<svg ${s}><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`
+      moon: `<svg ${s}><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`,
+      user: `<svg ${s}><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>`
     };
     return icons[name] || '';
   }
@@ -295,10 +299,7 @@
     let leftHtml = '';
 
     if (S.tab === 'cleanup') {
-      leftHtml = `
-        <button class="icon-pill-btn" onclick="APP.openSettingsSheet()" aria-label="设置">${iconSvg('gear', 17)}</button>
-        <span class="topbar-title">清理</span>
-      `;
+      leftHtml = `<span class="topbar-title" style="padding-left:4px;">清理</span>`;
     } else if (S.tab === 'review') {
       if (S.deck) {
         leftHtml = `
@@ -309,13 +310,9 @@
         leftHtml = `<span class="topbar-title" style="padding-left:4px;">选片整理</span>`;
       }
     } else if (S.tab === 'compress') {
-      leftHtml = `<span class="topbar-title" style="padding-left:4px;">瘦身压缩</span>`;
-    } else if (S.tab === 'albums') {
-      leftHtml = `
-        ${S.albumSegment === 'mine'
-          ? `<button class="icon-pill-btn" onclick="APP.promptCreateAlbum()">${iconSvg('plus', 16)}<span>新建</span></button>`
-          : `<span class="topbar-title" style="padding-left:4px;">相簿</span>`}
-      `;
+      leftHtml = `<span class="topbar-title" style="padding-left:4px;">压缩</span>`;
+    } else if (S.tab === 'me') {
+      leftHtml = `<span class="topbar-title" style="padding-left:4px;">我的</span>`;
     }
 
     el.innerHTML = `<div class="topbar-left">${leftHtml}</div>${renderTopbarRight()}`;
@@ -326,8 +323,8 @@
     const tabs = [
       { id: 'cleanup', label: '清理', icon: 'sparkles' },
       { id: 'review', label: '选片', icon: 'stack' },
-      { id: 'compress', label: '瘦身', icon: 'compress' },
-      { id: 'albums', label: '相簿', icon: 'folder' }
+      { id: 'compress', label: '压缩', icon: 'compress' },
+      { id: 'me', label: '我的', icon: 'user' }
     ];
     document.getElementById('tabbar-wrap').innerHTML = `
       <nav class="tabbar" aria-label="主导航">
@@ -535,6 +532,17 @@
     const onThisDay = items.filter(it => it.date.endsWith('-12-24'));
     const screenshots = items.filter(it => it.kind === 'screenshot');
     const bySize = [...items].sort((a, b) => (b.bytesMB || 0) - (a.bytesMB || 0));
+    const libAlbums = S.albums.filter(a => !S.deletedIds.has(a.id)).slice(0, 6);
+    const libTile = (onclick, img, title, sub) => `
+      <button onclick="${onclick}" style="flex-shrink:0;width:104px;text-align:left;">
+        <div style="width:104px;height:78px;border-radius:14px;overflow:hidden;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--text-3);">
+          ${img ? `<img src="${img}" style="width:100%;height:100%;object-fit:cover;" />` : iconSvg('folder', 22)}
+        </div>
+        <div style="font-size:12.5px;font-weight:700;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(title)}</div>
+        <div style="font-size:11px;color:var(--text-2);">${sub}</div>
+      </button>
+    `;
+    const doneCount = months.filter(([m]) => S.monthDone[m]).length;
 
     return `
       <div class="scroll-page no-scrollbar">
@@ -549,6 +557,26 @@
             <button class="btn btn-primary" style="min-height:36px;padding:0 12px;font-size:13px;" onclick="APP.resumeLastDeck()">继续</button>
           </div>
         ` : ''}
+
+        <button class="search-box" style="width:100%;text-align:left;margin-bottom:12px;" onclick="APP.openSearch()">
+          <span style="color:var(--text-3);display:flex;">${iconSvg('search', 16)}</span>
+          <span style="color:var(--text-3);font-size:14px;">搜车票文字、城市、日期、相簿…</span>
+        </button>
+
+        <div class="section-head" style="margin-top:0;">
+          <span class="section-title">相簿 · 行程 · 地点</span>
+          <button style="font-size:12px;font-weight:700;color:var(--blue);" onclick="APP.openLibrary()">全部 ›</button>
+        </div>
+        <div class="no-scrollbar" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;">
+          ${libAlbums.map(a => {
+            const mem = items.filter(it => it.albums.includes(a.id));
+            return libTile(`APP.openAlbumDetail('${a.id}')`, mem[0]?.src || '', a.title, `${mem.length} 项`);
+          }).join('')}
+          ${S.trips.slice(0, 3).map(t => {
+            const mem = items.filter(it => it.tripId === t.id);
+            return libTile(`APP.openTripDetail('${t.id}')`, mem[0]?.src || '', t.title, `行程 · ${mem.length} 项`);
+          }).join('')}
+        </div>
 
         <!-- Quick Smart Entry Tiles -->
         <div class="section-head" style="margin-top:4px;">
@@ -596,7 +624,7 @@
         <!-- Monthly Organizing Rings -->
         <div class="section-head">
           <span class="section-title">按月份整理</span>
-          <span class="section-note">可随时标「告一段落」</span>
+          <span class="section-note">${doneCount > 0 ? `已告一段落 ${doneCount} / ${months.length} 个月` : '整理完一个月可标「告一段落」'}</span>
         </div>
         <div class="month-ring-grid">
           ${months.map(([m, list]) => {
@@ -605,7 +633,7 @@
             const label = m.replace('-', '年') + '月';
             const cover = list[0]?.src || '';
             return `
-              <button class="month-card" onclick="APP.startDeck('month:${m}', '${label}')">
+              <button class="month-card ${done && newCnt === 0 ? 'is-done' : ''}" onclick="APP.startDeck('month:${m}', '${label}')">
                 <div class="month-cover">
                   <img src="${cover}" />
                   ${newCnt > 0
@@ -615,7 +643,7 @@
                 <div class="month-body">
                   <div style="font-size:13px;font-weight:700;">${label}</div>
                   <div style="font-size:11px;color:var(--text-2);margin-top:2px;">
-                    ${newCnt > 0 ? `总数 ${list.length} · 仅看新图` : done ? `保留 ${list.length} 项` : `${list.length} 项待看`}
+                    ${newCnt > 0 ? `总数 ${list.length} · 仅看新图` : done ? `<span style="color:var(--green);font-weight:700;">✓ 已告一段落</span> · ${list.length} 项` : `${list.length} 项待看`}
                   </div>
                 </div>
               </button>
@@ -649,12 +677,19 @@
     const isMonth = S.deck.key.startsWith('month:');
     const monthKey = isMonth ? S.deck.key.slice(6) : null;
 
-    if (!cur) {
+    const monthLabel = monthKey ? monthKey.replace('-', '年') + '月' : '';
+    const monthDoneState = monthKey ? S.monthDone[monthKey] : null;
+    const nQueue = S.deck.steps.filter(st => st.type === 'queue').length;
+    const nJoin = S.deck.steps.filter(st => st.type === 'join').length;
+    const endStatsText = `保留 ${S.deck.keptIds.length} · 待删除 ${nQueue} · 入簿 ${nJoin}。` + (isMonth && !monthDoneState ? '标记后这个月只会在有新增照片时提醒你，没表态的照片保持原样。' : '待删除项目仍在右上角红色清单里，随时可复核或撤回。');
+
+    if (!cur || S.deck.atEnd) {
       return `
         <div class="deck-shell" style="justify-content:center;align-items:center;text-align:center;">
           <div style="width:58px;height:58px;border-radius:50%;background:var(--green-soft);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;">✓</div>
-          <div style="font-size:17px;font-weight:700;margin-top:8px;">这一批已处理完</div>
-          <div style="font-size:13px;color:var(--text-2);max-width:260px;">待删除项目仍暂存在右上角红色清单中，随时可复核或撤回。</div>
+          <div style="font-size:17px;font-weight:700;margin-top:8px;">${monthDoneState ? '✓ ' + monthLabel + ' 已告一段落' : (isMonth ? monthLabel + ' 已看完一遍' : '这一批已看完')}</div>
+          <div style="font-size:13px;color:var(--text-2);max-width:280px;line-height:1.5;">${endStatsText}</div>
+          ${isMonth && !monthDoneState ? `<button class="btn btn-primary" style="margin-top:14px;min-height:46px;padding:0 22px;" onclick="APP.markMonthDone('${monthKey}')">标为「${monthLabel}」告一段落</button>` : ''}
           <div style="display:flex;gap:8px;margin-top:12px;">
             ${lastStep ? `<button class="btn btn-soft-blue" onclick="APP.undoDeckStep()">${escapeHtml(lastStep.undoLabel)}</button>` : ''}
             ${S.deck.filterType === 'screenshot' ? `<button class="btn btn-neutral" onclick="APP.setDeckFilter('all')">看本月全部</button>` : ''}
@@ -683,7 +718,7 @@
           </div>
           ${isMonth ? `
             <button onclick="APP.markMonthDone('${monthKey}')" style="font-size:12px;font-weight:700;color:var(--green);padding:4px 8px;border-radius:999px;background:var(--green-soft);">
-              本月告一段落
+              ${S.monthDone[monthKey] ? '✓ 本月已告一段落' : '本月告一段落'}
             </button>
           ` : `
             <button onclick="APP.toggleGestureMode()" style="font-size:11px;font-weight:600;color:var(--text-2);">
@@ -783,111 +818,176 @@
     `;
   }
 
-  // ---------- TAB 3: COMPRESS STUDIO ----------
-  function renderCompressTab() {
-    const items = visibleItems();
-    const pool = items.filter(it => {
-      if (S.compressKind === 'video') return it.kind === 'video';
-      if (S.compressKind === 'photo') return it.kind === 'photo' && (it.bytesMB || 0) >= 4;
-      return it.kind === 'live';
-    });
-    const selectedList = pool.filter(i => S.compressSelectedIds.has(i.id));
-    const current = selectedList[0] || pool[0] || null;
-    if (current && selectedList.length === 0) S.compressSelectedIds.add(current.id);
+  // ---------- TAB 3: COMPRESS (list -> setup/preview -> result) ----------
+  function compressPool() {
+    return visibleItems()
+      .filter(it => {
+        if (S.compressKind === 'video') return it.kind === 'video';
+        if (S.compressKind === 'photo') return it.kind === 'photo' && (it.bytesMB || 0) >= 4;
+        return it.kind === 'live';
+      })
+      .sort((a, b) => (b.bytesMB || 0) - (a.bytesMB || 0));
+  }
 
-    const ratio = S.compressKind === 'video'
+  function compressCopyMB(it) {
+    const orig = it.bytesMB || 0;
+    if (S.compressTarget) return Math.min(orig * 0.6, S.compressTarget);
+    const r = S.compressKind === 'video'
       ? (S.compressVideoPreset === '720p' ? 0.23 : 0.42)
       : S.compressKind === 'live' ? 0.34 : (S.compressQuality / 100) * 0.55;
+    return orig * r;
+  }
 
-    const totalOrigMB = (selectedList.length ? selectedList : (current ? [current] : [])).reduce((s, i) => s + (i.bytesMB || 0), 0);
-    const totalCopyMB = totalOrigMB * ratio;
-    const freeMB = effectiveFreeMB();
-    const tightSpace = totalCopyMB * 1.3 > freeMB || (S.lowDisk && totalCopyMB > 100);
+  function compressSelected() {
+    return compressPool().filter(i => S.compressSelectedIds.has(i.id));
+  }
+
+  function compressTight(list) {
+    const total = list.reduce((s, i) => s + compressCopyMB(i), 0);
+    return total * 1.3 > effectiveFreeMB() || (S.lowDisk && total > 100);
+  }
+
+  function renderCompressTab() {
+    const pool = compressPool();
+    const sel = compressSelected();
+    const totalCopy = sel.reduce((s, i) => s + compressCopyMB(i), 0);
+    const kindWord = S.compressKind === 'video' ? '视频' : S.compressKind === 'photo' ? '大照片' : '实况';
 
     return `
-      <div class="scroll-page no-scrollbar">
-        <!-- Scenario Intent Toggle (Share with audio vs Free up space) -->
-        <div class="card" style="padding:11px 12px;margin-bottom:10px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-            <span style="font-size:13px;font-weight:700;">这次压缩的目的是？</span>
-            <button onclick="APP.toast('已模拟：调用系统单选器，无需开放全部相册权限')" style="font-size:12px;font-weight:600;color:var(--blue);">单挑 1 个文件 ›</button>
-          </div>
-          <div class="seg-bar">
-            <button class="seg-btn ${S.compressGoal === 'share' ? 'active' : ''}" onclick="APP.setCompressGoal('share')">发给朋友（必留声音）</button>
-            <button class="seg-btn ${S.compressGoal === 'space' ? 'active' : ''}" onclick="APP.setCompressGoal('space')">手机腾空间（两步法）</button>
-          </div>
-          <div style="font-size:12px;color:var(--text-2);margin-top:8px;line-height:1.45;">
-            ${S.compressGoal === 'share'
-              ? '优先保真音轨与兼容性，另存轻量副本后直接分享，原件不动。'
-              : '另存新副本 → 核对画质与声音正常 → 再由你决定是否移除原件，绝不静默删原片。'}
-          </div>
-        </div>
-
-        <!-- Media Type Segmented -->
+      <div class="scroll-page no-scrollbar" style="padding-bottom:150px;">
         <div class="seg-bar" style="margin-bottom:10px;">
           <button class="seg-btn ${S.compressKind === 'video' ? 'active' : ''}" onclick="APP.setCompressKind('video')">视频</button>
           <button class="seg-btn ${S.compressKind === 'photo' ? 'active' : ''}" onclick="APP.setCompressKind('photo')">大照片</button>
           <button class="seg-btn ${S.compressKind === 'live' ? 'active' : ''}" onclick="APP.setCompressKind('live')">实况转静态</button>
         </div>
 
-        ${S.compressKind === 'live' ? `
-          <div class="card" style="margin-bottom:10px;border-color:var(--amber);background:var(--amber-soft);padding:11px 13px;">
-            <div style="font-size:13px;font-weight:700;color:var(--amber);">⚠️ 实况转静态后果说明</div>
-            <div style="font-size:12px;color:var(--text);margin-top:4px;line-height:1.45;">
-              新保存的静态副本<strong>将永久失去 3 秒动态画面与现场声音</strong>。系统默认保留原实况，确认无需动态后再手动移除原件。
-            </div>
-          </div>
-        ` : ''}
+        <div class="section-head" style="margin-top:2px;">
+          <span class="section-title">第 1 步 · 选${kindWord}</span>
+          <span class="section-note">按体积从大到小</span>
+        </div>
 
-        ${tightSpace ? `
-          <div class="card" style="margin-bottom:10px;border-color:var(--red);background:var(--red-soft);padding:11px 13px;">
-            <div style="font-size:13px;font-weight:700;color:var(--red);">剩余空间预检预警（当前仅剩 ${fmtMB(freeMB)}）</div>
-            <div style="font-size:12px;color:var(--text);margin-top:4px;line-height:1.45;">
-              预计新副本需临时占用 <strong>${fmtMB(totalCopyMB)}</strong>，一次性批量另存可能写满失败。建议<strong>逐段另存并确认后移除原件</strong>，系统已自动为你切换为分批安全模式。
-            </div>
-          </div>
-        ` : ''}
-
-        ${!current ? `
-          <div class="card" style="text-align:center;padding:28px 16px;color:var(--text-2);">当前授权范围内没有可压缩的该类文件</div>
+        ${pool.length === 0 ? `
+          <div class="card" style="text-align:center;padding:28px 16px;color:var(--text-2);">当前授权范围内没有可压缩的${kindWord}</div>
         ` : `
-          <!-- Selectable Items Strip -->
-          <div class="no-scrollbar" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;">
+          <div class="list-card">
             ${pool.map(it => {
               const on = S.compressSelectedIds.has(it.id);
               return `
-                <button onclick="APP.toggleCompressPick('${it.id}')" style="flex-shrink:0;width:136px;padding:7px;border-radius:14px;background:var(--surface);border:1.5px solid ${on ? 'var(--blue)' : 'var(--border)'};text-align:left;">
-                  <div style="position:relative;height:66px;border-radius:9px;overflow:hidden;">
-                    <img src="${it.src}" style="width:100%;height:100%;object-fit:cover;" />
-                    <span class="grid-check ${on ? 'on' : ''}" style="width:20px;height:20px;font-size:11px;top:4px;right:4px;">${on ? '✓' : ''}</span>
+                <button class="list-row" onclick="APP.toggleCompressPick('${it.id}')">
+                  <div style="position:relative;width:56px;height:56px;flex-shrink:0;">
+                    <img src="${it.src}" style="width:56px;height:56px;border-radius:12px;object-fit:cover;" />
+                    ${it.kind === 'video' ? `<span style="position:absolute;left:3px;bottom:3px;font-size:9.5px;font-weight:700;color:#fff;background:rgba(0,0,0,0.6);padding:1px 5px;border-radius:999px;">${fmtDur(it.durationSec)}</span>` : ''}
                   </div>
-                  <div style="font-size:12px;font-weight:650;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.title)}</div>
-                  <div style="font-size:11px;color:var(--text-2);">${fmtMB(it.bytesMB)}${it.audioTrack ? ' · 有声' : ''}</div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.title)}</div>
+                    <div style="font-size:12px;color:var(--text-2);margin-top:2px;">${fmtMB(it.bytesMB)}${it.audioTrack ? ' · 有声' : ''} · ${it.date}</div>
+                    <div style="font-size:12px;color:var(--green);font-weight:650;margin-top:1px;">压缩后约 ${fmtMB(compressCopyMB(it))}</div>
+                  </div>
+                  <span class="grid-check ${on ? 'on' : ''}" style="position:static;flex-shrink:0;">${on ? '✓' : ''}</span>
                 </button>
               `;
             }).join('')}
           </div>
+        `}
 
-          <!-- Interactive Compare Preview -->
+        ${S.compressCopies.length > 0 ? `
+          <button class="card" style="width:100%;margin-top:14px;display:flex;align-items:center;justify-content:space-between;text-align:left;" onclick="APP.openCompressResult()">
+            <div>
+              <div style="font-size:13.5px;font-weight:700;">最近另存 ${S.compressCopies.length} 份副本</div>
+              <div style="font-size:12px;color:var(--text-2);margin-top:2px;">查看对照回执、分享副本或处理原件</div>
+            </div>
+            <span style="color:var(--text-3);">${iconSvg('chevron', 16)}</span>
+          </button>
+        ` : ''}
+      </div>
+
+      <div class="float-cta">
+        <button class="btn btn-primary btn-full" ${sel.length === 0 ? 'disabled' : ''} onclick="APP.openCompressSetup()">
+          ${sel.length === 0 ? '先点选要压缩的文件' : `下一步 · 设置与预览（${sel.length} 项 · 副本约 ${fmtMB(totalCopy)}）`}
+        </button>
+      </div>
+    `;
+  }
+
+  function compressSubTopbar(backLabel, title) {
+    return `
+      <div class="ios-topbar" style="border-bottom:1px solid var(--border);">
+        <div class="topbar-left">
+          <button class="icon-pill-btn" onclick="APP.closeSubpage()">${iconSvg('back', 16)}<span>${backLabel}</span></button>
+          <span class="topbar-title">${title}</span>
+        </div>
+        ${renderTopbarRight()}
+      </div>
+    `;
+  }
+
+  function buildCompressSetupSubpage() {
+    const sel = compressSelected();
+    const current = sel[0] || null;
+    if (!current) {
+      return `
+        <div class="subpage-layer">
+          ${compressSubTopbar('压缩', '设置与预览')}
+          <div class="scroll-page no-scrollbar"><div class="card" style="text-align:center;padding:28px;color:var(--text-2);">还没有选中文件，返回列表先点选。</div></div>
+        </div>
+      `;
+    }
+    const totalOrig = sel.reduce((s, i) => s + (i.bytesMB || 0), 0);
+    const totalCopy = sel.reduce((s, i) => s + compressCopyMB(i), 0);
+    const tight = compressTight(sel);
+    const curCopy = compressCopyMB(current);
+    const targets = S.compressKind === 'video' ? [10, 25, 50, 100] : [0.5, 1, 2];
+    const showTargets = S.compressKind !== 'live';
+    const smaller = S.compressVideoPreset === '720p' || !!S.compressTarget;
+
+    return `
+      <div class="subpage-layer">
+        ${compressSubTopbar('压缩', '设置与预览')}
+        <div class="scroll-page no-scrollbar" style="padding-bottom:18px;">
+          <div class="card" style="padding:11px 12px;margin-bottom:10px;">
+            <div class="seg-bar">
+              <button class="seg-btn ${S.compressGoal === 'share' ? 'active' : ''}" onclick="APP.setCompressGoal('share')">发给朋友（留声音）</button>
+              <button class="seg-btn ${S.compressGoal === 'space' ? 'active' : ''}" onclick="APP.setCompressGoal('space')">手机腾空间</button>
+            </div>
+            <div style="font-size:12px;color:var(--text-2);margin-top:8px;line-height:1.45;">
+              ${S.compressGoal === 'share'
+                ? '另存轻量副本后可直接分享，原件不动、不强迫删除。'
+                : '另存副本 → 核对画质与声音 → 再由你决定是否移除原件，绝不静默删原片。'}
+            </div>
+          </div>
+
+          ${S.compressKind === 'live' ? `
+            <div class="card" style="margin-bottom:10px;border-color:var(--amber);background:var(--amber-soft);padding:11px 13px;">
+              <div style="font-size:13px;font-weight:700;color:var(--amber);">⚠️ 实况转静态后果说明</div>
+              <div style="font-size:12px;color:var(--text);margin-top:4px;line-height:1.45;">新保存的静态副本<strong>将永久失去 3 秒动态画面与现场声音</strong>。系统默认保留原实况，确认无需动态后再手动移除原件。</div>
+            </div>
+          ` : ''}
+
+          ${tight ? `
+            <div class="card" style="margin-bottom:10px;border-color:var(--red);background:var(--red-soft);padding:11px 13px;">
+              <div style="font-size:13px;font-weight:700;color:var(--red);">剩余空间预检预警（当前仅剩 ${fmtMB(effectiveFreeMB())}）</div>
+              <div style="font-size:12px;color:var(--text);margin-top:4px;line-height:1.45;">预计新副本需临时占用 <strong>${fmtMB(totalCopy)}</strong>，一次性批量另存可能写满失败。已自动切换为<strong>分批安全模式</strong>：先存第 1 项，确认后再继续。</div>
+            </div>
+          ` : ''}
+
           <div class="card" style="padding:12px;margin-bottom:10px;">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-              <span style="font-size:13px;font-weight:700;">${S.compressTrialActive ? '左右拖动分界线对比画质' : '免费预览与试压'}</span>
+              <span style="font-size:13px;font-weight:700;">${S.compressTrialActive ? '左右拖动分界线对比画质' : '预览：' + escapeHtml(current.title)}</span>
               <span class="tag-pill" style="background:${S.compressKind === 'live' ? 'var(--amber-soft)' : 'var(--green-soft)'};color:${S.compressKind === 'live' ? 'var(--amber)' : 'var(--green)'};">
                 ${S.compressKind === 'video' ? '✓ 保留原音轨' : S.compressKind === 'live' ? '无声静态图' : '保留拍摄日期'}
               </span>
             </div>
-
             <div id="compare-box" class="compare-box">
               <img src="${current.src}" />
               ${S.compressTrialActive ? `
                 <div id="compare-right" class="compare-right-clip" style="clip-path:inset(0 0 0 ${Math.round(S.compressSplit * 100)}%);">
-                  <img src="${current.src}" style="filter:${S.compressVideoPreset === '720p' ? 'contrast(0.98) saturate(0.96)' : 'none'};" />
+                  <img src="${current.src}" style="filter:${smaller ? 'contrast(0.98) saturate(0.96)' : 'none'};" />
                 </div>
                 <div id="compare-handle" class="compare-handle" style="left:${Math.round(S.compressSplit * 100)}%;">
                   <div class="compare-knob">⇄</div>
                 </div>
                 <div style="position:absolute;top:10px;left:10px;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,0.62);color:#fff;font-size:11px;font-weight:700;">原件 ${fmtMB(current.bytesMB)}</div>
-                <div style="position:absolute;top:10px;right:10px;padding:4px 9px;border-radius:999px;background:var(--blue-solid);color:#fff;font-size:11px;font-weight:700;">副本约 ${fmtMB((current.bytesMB || 0) * ratio)}</div>
+                <div style="position:absolute;top:10px;right:10px;padding:4px 9px;border-radius:999px;background:var(--blue-solid);color:#fff;font-size:11px;font-weight:700;">副本约 ${fmtMB(curCopy)}</div>
               ` : `
                 <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.6),transparent);display:flex;align-items:flex-end;justify-content:center;padding:14px;">
                   <button class="btn" style="background:#fff;color:#111;border-radius:999px;padding:0 18px;" onclick="APP.startCompressTrial()">
@@ -896,64 +996,102 @@
                 </div>
               `}
             </div>
+          </div>
 
-            <!-- Parameter Controls -->
-            <div style="margin-top:11px;">
-              ${S.compressKind === 'video' ? `
-                <div class="seg-bar">
-                  <button class="seg-btn ${S.compressVideoPreset === '1080p' ? 'active' : ''}" onclick="APP.setVideoPreset('1080p')">均衡 1080p（留声）</button>
-                  <button class="seg-btn ${S.compressVideoPreset === '720p' ? 'active' : ''}" onclick="APP.setVideoPreset('720p')">小体积 720p（留声）</button>
-                </div>
-              ` : S.compressKind === 'photo' ? `
-                <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;margin-bottom:4px;">
-                  <span style="font-weight:650;">JPEG 画质</span>
-                  <strong style="color:var(--blue);">${S.compressQuality}%</strong>
-                </div>
-                <input type="range" min="45" max="95" step="5" value="${S.compressQuality}" oninput="APP.setPhotoQuality(this.value)" style="width:100%;accent-color:var(--blue);" />
-              ` : `
-                <div style="font-size:12px;color:var(--text-2);">输出格式：高兼容 HEIF 静态封面 · 仅 1 帧静态画面</div>
-              `}
-            </div>
-
-            <div style="margin-top:11px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:13px;">
-              <div>
-                <div style="color:var(--text-2);font-size:12px;">已选 ${S.compressSelectedIds.size} 项 · 原件 ${fmtMB(totalOrigMB)}</div>
-                <div style="font-weight:700;margin-top:2px;">预计副本 ${fmtMB(totalCopyMB)} <span style="color:var(--green);">（移原件后可省 ${fmtMB(Math.max(0, totalOrigMB - totalCopyMB))}）</span></div>
+          <div class="card" style="padding:12px;margin-bottom:10px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">压缩方式</div>
+            ${S.compressKind === 'video' ? `
+              <div class="seg-bar">
+                <button class="seg-btn ${S.compressVideoPreset === '1080p' && !S.compressTarget ? 'active' : ''}" onclick="APP.setVideoPreset('1080p')">均衡 1080p</button>
+                <button class="seg-btn ${S.compressVideoPreset === '720p' && !S.compressTarget ? 'active' : ''}" onclick="APP.setVideoPreset('720p')">更小 720p</button>
               </div>
+            ` : S.compressKind === 'photo' ? `
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+                <span style="font-weight:650;">JPEG 画质</span>
+                <strong style="color:var(--blue);">${S.compressQuality}%</strong>
+              </div>
+              <input type="range" min="45" max="95" step="5" value="${S.compressQuality}" oninput="APP.setPhotoQuality(this.value)" style="width:100%;accent-color:var(--blue);" />
+            ` : `
+              <div style="font-size:12px;color:var(--text-2);">输出：高兼容 HEIF 静态封面 · 仅 1 帧静态画面</div>
+            `}
+
+            ${showTargets ? `
+              <div style="font-size:12px;color:var(--text-2);margin:12px 0 6px;">或直接指定大小上限（与上方互斥）</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="tag-pill" style="padding:7px 12px;font-size:12.5px;border:1px solid var(--border);background:${!S.compressTarget ? 'var(--blue-solid)' : 'var(--surface)'};color:${!S.compressTarget ? '#fff' : 'var(--text-2)'};" onclick="APP.setCompressTarget(0)">不限</button>
+                ${targets.map(t => `
+                  <button class="tag-pill" style="padding:7px 12px;font-size:12.5px;border:1px solid var(--border);background:${S.compressTarget === t ? 'var(--blue-solid)' : 'var(--surface)'};color:${S.compressTarget === t ? '#fff' : 'var(--text-2)'};" onclick="APP.setCompressTarget(${t})">≤ ${t} MB</button>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <details style="margin-top:12px;">
+              <summary style="font-size:12.5px;font-weight:650;color:var(--blue);cursor:pointer;">高级选项</summary>
+              <div style="font-size:12px;color:var(--text-2);line-height:1.7;margin-top:6px;">
+                • 格式：${S.compressKind === 'video' ? 'MOV（H.264/HEVC 自动择优）' : 'JPEG / HEIF 自动择优'}<br/>
+                • 保留拍摄时间 ✓ · 保留地点 ✓（分享前可一键移除地点）<br/>
+                • 声音：${S.compressKind === 'video' ? '默认保留原音轨（已校验）' : '不适用'}
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="sub-bottom-bar">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px;margin-bottom:8px;">
+            <span style="color:var(--text-2);">已选 ${sel.length} 项 · 原件 ${fmtMB(totalOrig)}</span>
+            <strong>副本约 ${fmtMB(totalCopy)} <span style="color:var(--green);">（移原件后省 ${fmtMB(Math.max(0, totalOrig - totalCopy))}）</span></strong>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="APP.executeCompressSave()">
+            ${S.isPro
+              ? (tight ? '按分批安全模式另存第 1 项副本（原件保留）' : `另存 ${sel.length} 份副本（原件保留）`)
+              : '解锁 Pro 正式另存（买断无周订 · 试压永久免费）'}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function buildCompressResultSubpage() {
+    const n = Math.max(1, S.compressLastBatch || S.compressCopies.length);
+    const copies = S.compressCopies.slice(0, n);
+    return `
+      <div class="subpage-layer">
+        ${compressSubTopbar('压缩', '另存结果')}
+        <div class="scroll-page no-scrollbar" style="padding-bottom:18px;">
+          ${copies.length === 0 ? `<div class="card" style="text-align:center;padding:28px;color:var(--text-2);">还没有另存记录</div>` : `
+            <div class="card" style="margin-bottom:10px;border-color:var(--green);background:var(--green-soft);">
+              <div style="font-size:14px;font-weight:800;color:var(--green);">✓ 已另存 ${copies.length} 份副本</div>
+              <div style="font-size:12px;color:var(--text);margin-top:4px;line-height:1.5;">图库里现在<strong>原件 + 副本共 2 份</strong>，手机空间尚未释放；原件是否移除由你决定。</div>
             </div>
-
-            <button class="btn btn-primary btn-full" style="margin-top:10px;" onclick="APP.executeCompressSave()">
-              ${S.isPro
-                ? (tightSpace ? '按分批安全另存第 1 项副本（原件保留）' : `另存 ${S.compressSelectedIds.size} 份副本（原件保留）`)
-                : '解锁 Pro 正式另存（买断无周订 · 试压永久免费）'}
-            </button>
-          </div>
-        `}
-
-        <!-- Dual-Copy Saved Receipts (Explicitly shows 2 files exist!) -->
-        ${S.compressCopies.length > 0 ? `
-          <div class="section-head">
-            <span class="section-title">刚刚另存的副本（当前图库共有 2 份）</span>
-          </div>
-          ${S.compressCopies.map((c, idx) => {
-            const origAlive = !S.deletedIds.has(c.sourceId) && !S.pending.has(c.sourceId);
-            return `
-              <div class="card" style="margin-bottom:10px;border-color:var(--green);">
-                <div style="font-size:13px;font-weight:700;color:var(--green);">✓ 已另存新副本：${escapeHtml(c.copyTitle)}（${fmtMB(c.copyMB)}）</div>
-                <div style="font-size:12px;color:var(--text-2);margin-top:4px;line-height:1.5;">
-                  • 副本状态：${c.isLiveStill ? '静态无声照片（无 3 秒动态）' : (c.hasAudio ? '画面与原音轨均已校验可播放 ✓' : '静态照片可浏览 ✓')}<br/>
-                  • 原件状态：${origAlive ? `原件（${fmtMB(c.origMB)}）<strong>仍完好保留</strong>，此时手机尚未释放空间。` : '原件已移入待删除清单，复核清空后才真正腾出空间。'}
-                </div>
-                ${origAlive ? `
-                  <div style="display:flex;gap:8px;margin-top:9px;">
-                    <button class="btn btn-soft-red" style="flex:1;min-height:36px;font-size:12px;" onclick="APP.queueOriginalAfterCompress('${c.sourceId}')">确认副本满意，将原件入待删除</button>
-                    <button class="btn btn-neutral" style="min-height:36px;font-size:12px;" onclick="APP.toast('两份均已保留在图库')">两份都留</button>
+            ${S.compressRemaining > 0 ? `
+              <div class="card" style="margin-bottom:10px;border-color:var(--amber);background:var(--amber-soft);font-size:12px;line-height:1.5;">
+                空间紧张已分批：还有 <strong>${S.compressRemaining}</strong> 项未处理。先确认本项并清理空间后，再回到列表继续。
+              </div>
+            ` : ''}
+            ${copies.map((c, idx) => {
+              const origAlive = !S.deletedIds.has(c.sourceId) && !S.pending.has(c.sourceId);
+              return `
+                <div class="card" style="margin-bottom:10px;">
+                  <div style="font-size:13.5px;font-weight:700;">${escapeHtml(c.copyTitle)} · ${fmtMB(c.copyMB)}</div>
+                  <div style="font-size:12px;color:var(--text-2);margin-top:5px;line-height:1.55;">
+                    • 副本状态：${c.isLiveStill ? '静态无声照片（无 3 秒动态）' : (c.hasAudio ? '画面与原音轨均已校验可播放 ✓' : '静态照片可浏览 ✓')}<br/>
+                    • 原件状态：${origAlive ? `原件（${fmtMB(c.origMB)}）<strong>仍完好保留</strong>` : '原件已移入待删除清单，复核清空后才真正腾出空间。'}
                   </div>
-                ` : ''}
-              </div>
-            `;
-          }).join('')}
-        ` : ''}
+                  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+                    <button class="btn btn-soft-blue" style="flex:1;min-height:38px;font-size:12.5px;" onclick="APP.shareCopy(${idx})">分享副本</button>
+                    ${origAlive ? `
+                      <button class="btn btn-soft-red" style="flex:1.4;min-height:38px;font-size:12.5px;" onclick="APP.queueOriginalAfterCompress('${c.sourceId}')">满意，原件入待删除</button>
+                    ` : ''}
+                  </div>
+                  ${origAlive ? `<button style="margin-top:8px;font-size:12px;font-weight:600;color:var(--text-2);" onclick="APP.toast('两份均已保留在图库')">两份都留着</button>` : ''}
+                </div>
+              `;
+            }).join('')}
+          `}
+        </div>
+        <div class="sub-bottom-bar">
+          <button class="btn btn-primary btn-full" onclick="APP.closeSubpage()">继续压缩其他文件</button>
+        </div>
       </div>
     `;
   }
@@ -973,6 +1111,10 @@
 
         ${S.albumSegment === 'mine' ? `
           <div class="cleanup-grid-2">
+            <button class="cat-tile" style="border:1.5px dashed var(--blue);background:var(--blue-soft);align-items:center;justify-content:center;min-height:98px;" onclick="APP.promptCreateAlbum()">
+              <span style="color:var(--blue);display:flex;">${iconSvg('plus', 22)}</span>
+              <span style="font-size:13.5px;font-weight:700;color:var(--blue);">新建相簿</span>
+            </button>
             ${visibleAlbums.map(alb => {
               const members = items.filter(it => it.albums.includes(alb.id));
               return `
@@ -1061,6 +1203,135 @@
     `;
   }
 
+  // ---------- TAB 4: ME (records + settings) ----------
+  function renderMeTab() {
+    const items = visibleItems();
+    const st = computeCleanupStats();
+    const filed = items.filter(i => i.albums.length > 0).length;
+    const doneMonths = Object.keys(S.monthDone).length;
+    const pendingN = visiblePendingIds().length;
+    const scen = (n, t) => `<button class="list-row" onclick="APP.runScenario(${n})"><div style="flex:1;font-size:13px;font-weight:600;">${t}</div><span style="font-size:12px;color:var(--blue);">直达 ›</span></button>`;
+    const sim = (label, right, onclick) => `<button class="list-row" onclick="${onclick}"><div style="flex:1;font-size:13.5px;font-weight:600;">${label}</div><span style="font-size:12px;font-weight:700;color:var(--blue);">${right}</span></button>`;
+
+    return `
+      <div class="scroll-page no-scrollbar">
+        <div class="card me-hero">
+          <div style="font-size:12px;font-weight:700;opacity:0.88;">我的整理记录</div>
+          <div class="me-stats">
+            <div><div class="me-num">${filed}</div><div class="me-lab">已收进相簿</div></div>
+            <div><div class="me-num">${doneMonths}</div><div class="me-lab">个月告一段落</div></div>
+            <div><div class="me-num">${pendingN}</div><div class="me-lab">待删除中</div></div>
+            <div><div class="me-num">${S.compressCopies.length}</div><div class="me-lab">压缩副本</div></div>
+          </div>
+          <div style="font-size:11.5px;opacity:0.86;margin-top:10px;">本机去重预计可清 ${st.estimateMB > 0 ? fmtMB(st.estimateMB) : '暂无建议'} · 全程本机处理，不上传</div>
+        </div>
+
+        <div class="section-head"><span class="section-title">外观与手势</span></div>
+        <div class="list-card">
+          <div class="list-row">
+            <div style="flex:1;font-size:14px;font-weight:650;">深色模式</div>
+            <button class="ios-switch ${S.dark ? 'on' : ''}" onclick="APP.toggleTheme()"><span class="ios-switch-knob"></span></button>
+          </div>
+          ${sim('选片手势习惯', S.gestureMode === 'triage' ? '左删右留 + 胶片条' : '左右翻页 + 上滑待删', 'APP.toggleGestureMode()')}
+        </div>
+
+        <div class="section-head"><span class="section-title">Pro 买断</span></div>
+        <div class="list-card">
+          ${sim('压缩另存与批量权益', S.isPro ? '已解锁' : '免费版 · 试压永久免费', 'APP.togglePro()')}
+        </div>
+
+        <div class="section-head"><span class="section-title">体验情境（原型演示）</span><span class="section-note">一键直达</span></div>
+        <div class="list-card">
+          ${scen(1, '1. 拍视频前看真实可腾空间')}
+          ${scen(2, '2. 找车票 12A/13A 与同日无定位合影')}
+          ${scen(3, '3. 胶片条对比合影 → 加家人 → 只撤本次')}
+          ${scen(4, '4. 本月只理截图 → 告一段落 → 3 天后回访')}
+          ${scen(5, '5. 只删本次所选，不动待删除旧项')}
+          ${scen(6, '6. 演出视频发朋友留声 vs 腾空间')}
+        </div>
+
+        <div class="section-head"><span class="section-title">边界情境模拟</span></div>
+        <div class="list-card">
+          ${sim('有限照片授权（仅 6 项可见）', S.limitedAccess ? '已开启' : '全部授权', 'APP.toggleLimited()')}
+          ${sim('模拟检查中途重启', '触发 ›', 'APP.simulateRestart()')}
+          ${sim('模拟 3 天后回访（+1 新增 / -1 移走）', '触发 ›', 'APP.simulateRevisit()')}
+          ${sim('模拟剩余空间紧张（0.35 GB）', S.lowDisk ? '已开启' : '关闭', 'APP.toggleLowDisk()')}
+        </div>
+
+        <button class="btn btn-neutral btn-full" style="margin-top:14px;" onclick="APP.resetAll()">重置全部体验数据</button>
+        <div style="text-align:center;font-size:11px;color:var(--text-3);margin-top:10px;">Gemini 独立交互版 · v5（在线即时更新）</div>
+      </div>
+    `;
+  }
+
+  // ---------- LIBRARY (albums / trips / places) as a subpage of Review ----------
+  function buildLibrarySubpage() {
+    return `
+      <div class="subpage-layer">
+        <div class="ios-topbar" style="border-bottom:1px solid var(--border);">
+          <div class="topbar-left">
+            <button class="icon-pill-btn" onclick="APP.closeSubpage()">${iconSvg('back', 16)}<span>选片</span></button>
+            <span class="topbar-title">相簿 · 行程 · 地点</span>
+          </div>
+          ${renderTopbarRight()}
+        </div>
+        ${renderAlbumsTab()}
+      </div>
+    `;
+  }
+
+  // ---------- DECK GRID: full-page overview of current scope ----------
+  function buildDeckGridSubpage() {
+    if (!S.deck) return '';
+    const list = deckItems();
+    const sp = S.subpage;
+    const picking = !!sp.picking;
+    const batch = (sp.batch || []).filter(id => list.some(x => x.id === id));
+    return `
+      <div class="subpage-layer">
+        <div class="ios-topbar" style="border-bottom:1px solid var(--border);">
+          <div class="topbar-left">
+            <button class="icon-pill-btn" onclick="APP.closeSubpage()">${iconSvg('back', 16)}<span>选片</span></button>
+            <span class="topbar-title">${escapeHtml(S.deck.title)}</span>
+          </div>
+          ${renderTopbarRight()}
+        </div>
+        <div style="padding:2px 14px 8px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+          <span style="font-size:12.5px;color:var(--text-2);">共 ${list.length} 项 · ${picking ? `已选 ${batch.length}` : '轻点任意一张，从那里继续选片'}</span>
+          <button style="font-size:13px;font-weight:700;color:var(--blue);" onclick="APP.toggleDeckGridPicking()">${picking ? '完成多选' : '多选'}</button>
+        </div>
+        <div class="scroll-page no-scrollbar" style="padding-top:0;padding-bottom:18px;">
+          <div class="photo-grid-4">
+            ${list.map((it, idx) => {
+              const on = batch.includes(it.id);
+              const cur = idx === S.deck.cursor;
+              const kept = S.deck.keptIds.includes(it.id);
+              return `
+                <button class="grid-cell" style="${cur ? 'outline:2.5px solid var(--blue);outline-offset:-2.5px;' : ''}" onclick="${picking ? `APP.toggleDeckGridPick('${it.id}')` : `APP.jumpFromDeckGrid(${idx})`}">
+                  <img src="${it.src}" />
+                  ${cur ? `<span style="position:absolute;bottom:3px;left:3px;background:var(--blue-solid);color:#fff;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;">当前</span>` : ''}
+                  ${kept && !picking ? `<span style="position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:50%;background:#30D158;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;">✓</span>` : ''}
+                  ${it.albums.length > 0 && !picking ? `<span style="position:absolute;top:4px;left:4px;font-size:10px;font-weight:700;color:#fff;background:rgba(0,0,0,0.55);padding:1px 5px;border-radius:999px;">📁${it.albums.length}</span>` : ''}
+                  ${picking ? `<span class="grid-check ${on ? 'on' : ''}">${on ? '✓' : ''}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        ${picking ? `
+          <div class="sub-bottom-bar">
+            <div style="display:flex;gap:7px;">
+              <button class="btn btn-primary" style="flex:1.2;padding:0 6px;" ${batch.length === 0 ? 'disabled' : ''} onclick="APP.deckGridBatchAlbum()">入簿 (${batch.length})</button>
+              <button class="btn btn-soft-red" style="flex:1;padding:0 6px;" ${batch.length === 0 ? 'disabled' : ''} onclick="APP.deckGridBatchQueue()">待删</button>
+              <button class="btn btn-soft-blue" style="flex:1;padding:0 6px;" ${batch.length === 0 ? 'disabled' : ''} onclick="APP.deckGridBatchKeep()">保留</button>
+              <button class="btn btn-neutral" style="flex:1;padding:0 6px;" ${batch.length === 0 ? 'disabled' : ''} onclick="APP.deckGridShare()">分享</button>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
   // ---------- SUBPAGES (Cleanup Category / Album Detail / Trip Detail / Day Detail) ----------
   function renderSubpage() {
     const host = document.getElementById('subpage-host');
@@ -1085,6 +1356,10 @@
       host.innerHTML = buildCollectionSubpage('day', S.subpage.date);
       return;
     }
+    if (S.subpage.type === 'library') { host.innerHTML = buildLibrarySubpage(); return; }
+    if (S.subpage.type === 'deckGrid') { host.innerHTML = buildDeckGridSubpage(); return; }
+    if (S.subpage.type === 'compressSetup') { host.innerHTML = buildCompressSetupSubpage(); return; }
+    if (S.subpage.type === 'compressResult') { host.innerHTML = buildCompressResultSubpage(); return; }
   }
 
   function buildCleanupCategorySubpage(kind) {
@@ -1408,72 +1683,53 @@
     } else if (S.sheet.type === 'albumPicker') {
       const targetIds = S.sheet.ids;
       const single = targetIds.length === 1 ? itemById(targetIds[0]) : null;
+      const q = (S.sheet.query || '').trim();
       const editableAlbums = S.albums.filter(a => a.editable && !S.deletedIds.has(a.id));
+      const filtered = q ? editableAlbums.filter(a => a.title.toLowerCase().includes(q.toLowerCase())) : editableAlbums;
+      const exact = editableAlbums.find(a => a.title === q);
       title = single ? '加入相簿（原图留在图库）' : `将 ${targetIds.length} 项加入相簿`;
       body = `
+        <div class="search-box" style="height:42px;margin-bottom:10px;">
+          <span style="color:var(--text-3);display:flex;">${iconSvg('search', 15)}</span>
+          <input id="album-q" type="text" placeholder="搜索相簿，或直接输入新相簿名" value="${escapeHtml(S.sheet.query || '')}" oninput="APP.setAlbumQuery(this.value)" />
+        </div>
+        ${exact ? `
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:10px;padding:0 2px;">已有同名相簿「${escapeHtml(q)}」，直接点下方即可加入。</div>
+        ` : `
+          <button onclick="APP.createAlbumAndAdd()" style="width:100%;padding:12px;margin-bottom:10px;border-radius:15px;border:1.5px dashed var(--blue);background:var(--blue-soft);color:var(--blue);font-size:13.5px;font-weight:700;">
+            ＋ ${q ? `新建「${escapeHtml(q)}」并加入` : '新建相簿并加入（先在上方输入名称）'}
+          </button>
+        `}
         ${single ? `
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-            <img src="${single.src}" style="width:44px;height:44px;border-radius:10px;object-fit:cover;" />
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(single.title)}</div>
-              <div style="font-size:12px;color:var(--text-2);">${single.albums.length ? `已在 ${single.albums.length} 本相簿，可继续多选` : '点击下方相簿即刻归档'}</div>
-            </div>
-          </div>
-          <div class="card" style="padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div class="card" style="padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
             <div>
               <div style="font-size:13px;font-weight:650;">加入后自动下一张</div>
-              <div style="font-size:11.5px;color:var(--text-2);">关闭时停在原图，方便一图加多本相簿</div>
+              <div style="font-size:11.5px;color:var(--text-2);">默认关闭，方便一张加入多个相簿</div>
             </div>
             <button class="ios-switch ${S.autoNextAfterAlbum ? 'on' : ''}" onclick="APP.toggleAutoNext()"><span class="ios-switch-knob"></span></button>
           </div>
         ` : ''}
-        <div class="cleanup-grid-2">
-          ${editableAlbums.map(alb => {
-            const already = targetIds.every(id => (itemById(id)?.albums || []).includes(alb.id));
+        <div class="list-card">
+          ${filtered.length === 0 ? `<div style="padding:18px;text-align:center;color:var(--text-2);font-size:13px;">没有匹配的相簿，点上方「新建」即可创建。</div>` : filtered.map(alb => {
+            const inN = targetIds.filter(id => (itemById(id)?.albums || []).includes(alb.id)).length;
+            const all = inN === targetIds.length;
+            const part = inN > 0 && !all;
+            const status = all
+              ? (targetIds.length > 1 ? '✓ 已全部加入 · 再点移出' : '✓ 已加入 · 再点移出')
+              : part ? `已有 ${inN} 张，点按补齐另 ${targetIds.length - inN} 张` : '点击加入';
             return `
-              <button onclick="APP.applyAddToAlbum('${alb.id}')" style="padding:11px;border-radius:15px;border:1.5px solid ${already ? 'var(--green)' : 'var(--border)'};background:${already ? 'var(--green-soft)' : 'var(--surface)'};display:flex;align-items:center;justify-content:space-between;text-align:left;">
-                <div style="min-width:0;">
-                  <div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(alb.title)}</div>
-                  <div style="font-size:11.5px;color:${already ? 'var(--green)' : 'var(--text-2)'};margin-top:2px;">${already ? '原已在内（跳过）' : '点击加入'}</div>
+              <button class="list-row" onclick="APP.applyAddToAlbum('${alb.id}')">
+                <div class="row-icon" style="background:${all ? 'var(--green-soft)' : 'var(--blue-soft)'};color:${all ? 'var(--green)' : 'var(--blue)'};">${iconSvg('folder', 18)}</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(alb.title)}</div>
+                  <div style="font-size:12px;color:${all ? 'var(--green)' : 'var(--text-2)'};margin-top:2px;">${status}</div>
                 </div>
-                <span style="font-size:15px;font-weight:800;color:${already ? 'var(--green)' : 'var(--blue)'};">${already ? '✓' : '+'}</span>
-              </button>
-            `;
-          }).join('')}
-          <button onclick="APP.createAlbumAndAdd()" style="padding:11px;border-radius:15px;border:1.5px dashed var(--blue);background:var(--blue-soft);color:var(--blue);font-size:13px;font-weight:700;">
-            + 新建相簿并加入
-          </button>
-        </div>
-      `;
-    } else if (S.sheet.type === 'deckGrid') {
-      const list = deckItems();
-      const batch = S.sheet.batch || [];
-      title = `${S.deck.title} · 全部媒体（${list.length}）`;
-      body = `
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-          <span style="font-size:12px;color:var(--text-2);">${S.sheet.picking ? `已勾选 ${batch.length} 项` : '轻点任意一张从那里继续选片'}</span>
-          <button style="font-size:13px;font-weight:700;color:var(--blue);" onclick="APP.toggleDeckGridPicking()">${S.sheet.picking ? '取消批量' : '批量操作'}</button>
-        </div>
-        <div class="photo-grid-3" style="margin-bottom:14px;">
-          ${list.map((it, idx) => {
-            const on = batch.includes(it.id);
-            const cur = idx === S.deck.cursor;
-            return `
-              <button class="grid-cell" style="border:${cur ? '2.5px solid var(--blue)' : 'none'};" onclick="${S.sheet.picking ? `APP.toggleDeckGridPick('${it.id}')` : `APP.jumpFromDeckGrid(${idx})`}">
-                <img src="${it.src}" />
-                ${cur ? `<span style="position:absolute;bottom:4px;left:4px;background:var(--blue-solid);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;">当前 #${idx + 1}</span>` : ''}
-                ${S.sheet.picking ? `<span class="grid-check ${on ? 'on' : ''}">${on ? '✓' : ''}</span>` : ''}
+                <span style="width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;background:${all ? 'var(--green)' : 'var(--surface-2)'};color:${all ? '#fff' : 'var(--blue)'};">${all ? '✓' : part ? '–' : '+'}</span>
               </button>
             `;
           }).join('')}
         </div>
-        ${S.sheet.picking ? `
-          <div style="display:flex;gap:8px;">
-            <button class="btn btn-primary" style="flex:1;" ${batch.length === 0 ? 'disabled' : ''} onclick="APP.deckGridBatchAlbum()">批量入簿 (${batch.length})</button>
-            <button class="btn btn-soft-red" style="flex:1;" ${batch.length === 0 ? 'disabled' : ''} onclick="APP.deckGridBatchQueue()">待删 (${batch.length})</button>
-            <button class="btn btn-soft-blue" style="padding:0 12px;" ${batch.length === 0 ? 'disabled' : ''} onclick="APP.deckGridBatchKeep()">保留</button>
-          </div>
-        ` : ''}
+        <div style="font-size:11.5px;color:var(--text-3);margin-top:10px;padding:0 2px;line-height:1.5;">再点已加入的相簿可移出，原图始终保留在图库；此处的每一步都能在选片页点「撤销」回退。</div>
       `;
     } else if (S.sheet.type === 'photoDetail') {
       const it = itemById(S.sheet.id);
@@ -1521,6 +1777,7 @@
           <button class="btn btn-neutral" style="flex:1;" onclick="APP.toggleFavorite('${it.id}')">${it.favorite ? '♥ 已收藏保护' : '♡ 收藏并保护'}</button>
           <button class="btn btn-soft-red" style="flex:1;" ${isProtected(it) ? 'disabled' : ''} onclick="APP.enqueueIds(['${it.id}']);APP.closeSheet();">${S.pending.has(it.id) ? '已在待删除' : '加入待删除'}</button>
         </div>
+        <button class="btn btn-soft-blue btn-full" style="margin-top:8px;" onclick="APP.shareItem('${it.id}')">分享这张</button>
       `;
     } else if (S.sheet.type === 'goal') {
       title = '按目标腾出本机空间';
@@ -1567,44 +1824,6 @@
           ✓ Pro 解锁：无限次大视频 / 大照片 / 实况批量另存副本与进阶压缩预设
         </div>
         <button class="btn btn-primary btn-full" onclick="APP.togglePro();APP.closeSheet();">模拟解锁 Pro 并继续当前任务</button>
-      `;
-    } else if (S.sheet.type === 'settings') {
-      title = '设置与真机情境模拟';
-      body = `
-        <div class="card" style="margin-bottom:12px;display:flex;flex-direction:column;gap:12px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <span style="font-size:14px;font-weight:650;">深色模式</span>
-            <button class="ios-switch ${S.dark ? 'on' : ''}" onclick="APP.toggleTheme()"><span class="ios-switch-knob"></span></button>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <div>
-              <div style="font-size:14px;font-weight:650;">选片手势习惯</div>
-              <div style="font-size:11.5px;color:var(--text-2);">${S.gestureMode === 'triage' ? '左删右留 + 胶片条自由翻' : '左右自由翻页 + 上滑待删'}</div>
-            </div>
-            <button class="btn btn-soft-blue" style="min-height:34px;font-size:12px;" onclick="APP.toggleGestureMode()">切换</button>
-          </div>
-        </div>
-
-        <div style="font-size:12px;font-weight:700;color:var(--text-2);margin:0 4px 8px;">手机端体验 · 6 大检验情境一键直达</div>
-        <div class="list-card" style="margin-bottom:12px;">
-          <button class="list-row" onclick="APP.runScenario(1)"><div style="flex:1;font-size:13px;font-weight:600;">1. 拍视频前看真实可腾空间</div><span style="font-size:12px;color:var(--blue);">直达 ›</span></button>
-          <button class="list-row" onclick="APP.runScenario(2)"><div style="flex:1;font-size:13px;font-weight:600;">2. 找车票 12A/13A 与同日无定位合影</div><span style="font-size:12px;color:var(--blue);">直达 ›</span></button>
-          <button class="list-row" onclick="APP.runScenario(3)"><div style="flex:1;font-size:13px;font-weight:600;">3. 胶片条对比合影 → 加家人 → 只撤本次</div><span style="font-size:12px;color:var(--blue);">直达 ›</span></button>
-          <button class="list-row" onclick="APP.runScenario(4)"><div style="flex:1;font-size:13px;font-weight:600;">4. 本月只理截图 → 3 天后增量回访</div><span style="font-size:12px;color:var(--blue);">直达 ›</span></button>
-          <button class="list-row" onclick="APP.runScenario(5)"><div style="flex:1;font-size:13px;font-weight:600;">5. 只删本次所选，不动待删除旧项</div><span style="font-size:12px;color:var(--blue);">直达 ›</span></button>
-          <button class="list-row" onclick="APP.runScenario(6)"><div style="flex:1;font-size:13px;font-weight:600;">6. 演出视频发朋友留声 vs 腾空间</div><span style="font-size:12px;color:var(--blue);">直达 ›</span></button>
-        </div>
-
-        <div style="font-size:12px;font-weight:700;color:var(--text-2);margin:0 4px 8px;">手机端体验 · 边界情境模拟</div>
-        <div class="list-card" style="margin-bottom:12px;">
-          <button class="list-row" onclick="APP.toggleLimited()"><div style="flex:1;font-size:13.5px;font-weight:600;">有限照片授权（仅 6 项可见）</div><span style="font-size:12px;font-weight:700;color:var(--blue);">${S.limitedAccess ? '已开启' : '全部授权'}</span></button>
-          <button class="list-row" onclick="APP.closeSheet();APP.simulateRestart();"><div style="flex:1;font-size:13.5px;font-weight:600;">模拟检查中途重启</div><span style="font-size:12px;color:var(--blue);">触发 ›</span></button>
-          <button class="list-row" onclick="APP.closeSheet();APP.simulateRevisit();"><div style="flex:1;font-size:13.5px;font-weight:600;">模拟 3 天后回访（+1 新增 / -1 移走）</div><span style="font-size:12px;color:var(--blue);">触发 ›</span></button>
-          <button class="list-row" onclick="APP.toggleLowDisk()"><div style="flex:1;font-size:13.5px;font-weight:600;">模拟手机剩余空间紧张（0.35 GB）</div><span style="font-size:12px;font-weight:700;color:var(--blue);">${S.lowDisk ? '已开启' : '关闭'}</span></button>
-          <button class="list-row" onclick="APP.togglePro()"><div style="flex:1;font-size:13.5px;font-weight:600;">Pro 买断权益</div><span style="font-size:12px;font-weight:700;color:var(--blue);">${S.isPro ? '已解锁' : '免费版'}</span></button>
-        </div>
-        <button class="btn btn-neutral btn-full" onclick="APP.resetAll()">重置全部体验数据</button>
-        <div style="text-align:center;font-size:11px;color:var(--text-3);margin-top:10px;">Gemini 独立交互版 · v4（在线即时更新）</div>
       `;
     }
 
@@ -1864,7 +2083,7 @@
     if (S.tab === 'cleanup') main.innerHTML = renderCleanupTab();
     else if (S.tab === 'review') main.innerHTML = renderReviewTab();
     else if (S.tab === 'compress') main.innerHTML = renderCompressTab();
-    else if (S.tab === 'albums') main.innerHTML = renderAlbumsTab();
+    else if (S.tab === 'me') main.innerHTML = renderMeTab();
 
     renderSubpage();
     renderSheet();
@@ -1876,7 +2095,7 @@
       const activeThumb = document.querySelector('#filmstrip-scroll .film-item.active');
       if (activeThumb) activeThumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
-    if (S.tab === 'compress' && S.compressTrialActive) {
+    if (S.subpage && S.subpage.type === 'compressSetup' && S.compressTrialActive) {
       bindCompareSlider();
     }
   }
@@ -2014,7 +2233,8 @@
     },
 
     closeSubpage() {
-      S.subpage = null;
+      const from = S.subpage && S.subpage.from;
+      S.subpage = from === 'library' ? { type: 'library' } : null;
       S.albumDetailPicking = false;
       S.albumDetailSelected = new Set();
       render();
@@ -2213,6 +2433,7 @@
       const list = deckItems();
       if (idx < 0 || idx >= list.length) return;
       S.deck.cursor = idx;
+      S.deck.atEnd = false;
       S.deck.currentJoins = new Set();
       saveDeckResume();
       render();
@@ -2240,7 +2461,8 @@
       S.deck = null;
       S.lastResume = null;
       render();
-      toast('已标为「本月告一段落」，以后仅提示新增项');
+      S.tab = 'review';
+      toast(`✓ ${monthKey.replace('-', '年')}月 已告一段落 · 以后只提示新增照片`);
     },
 
     deckAction(type) {
@@ -2261,7 +2483,7 @@
           });
         }
         if (S.deck.cursor < list.length - 1) S.deck.cursor += 1;
-        else toast('已看到本批最后一张');
+        else S.deck.atEnd = true;
         S.deck.currentJoins = new Set();
         saveDeckResume();
         render();
@@ -2308,6 +2530,7 @@
     undoDeckStep() {
       if (!S.deck || S.deck.steps.length === 0) return;
       const step = S.deck.steps.pop();
+      S.deck.atEnd = false;
       if (step.type === 'queue') {
         S.pending.delete(step.photoId);
         const list = deckItems();
@@ -2320,6 +2543,15 @@
         if (idx >= 0) S.deck.cursor = idx;
         S.deck.keptIds = S.deck.keptIds.filter(id => id !== step.photoId);
         toast('已返回上一张');
+      } else if (step.type === 'leave') {
+        (step.photoIds || [step.photoId]).forEach(pid => {
+          const it = itemById(pid);
+          if (it && !it.albums.includes(step.albumId)) it.albums.push(step.albumId);
+        });
+        const list = deckItems();
+        const idx = list.findIndex(x => x.id === step.photoId);
+        if (idx >= 0) S.deck.cursor = idx;
+        toast(`已撤销移出「${step.albumTitle}」`);
       } else if (step.type === 'join') {
         const targetIds = step.photoIds || [step.photoId];
         targetIds.forEach(pid => {
@@ -2338,34 +2570,34 @@
 
     openDeckGridSheet() {
       if (!S.deck) return;
-      S.sheet = { type: 'deckGrid', picking: false, batch: [] };
+      S.subpage = { type: 'deckGrid', picking: false, batch: [] };
       render();
     },
 
     toggleDeckGridPicking() {
-      if (!S.sheet || S.sheet.type !== 'deckGrid') return;
-      S.sheet.picking = !S.sheet.picking;
-      S.sheet.batch = [];
+      if (!S.subpage || S.subpage.type !== 'deckGrid') return;
+      S.subpage.picking = !S.subpage.picking;
+      S.subpage.batch = [];
       render();
     },
 
     toggleDeckGridPick(id) {
-      if (!S.sheet || S.sheet.type !== 'deckGrid') return;
-      const idx = S.sheet.batch.indexOf(id);
-      if (idx >= 0) S.sheet.batch.splice(idx, 1);
-      else S.sheet.batch.push(id);
+      if (!S.subpage || S.subpage.type !== 'deckGrid') return;
+      const idx = S.subpage.batch.indexOf(id);
+      if (idx >= 0) S.subpage.batch.splice(idx, 1);
+      else S.subpage.batch.push(id);
       render();
     },
 
     jumpFromDeckGrid(idx) {
-      S.sheet = null;
+      S.subpage = null;
       APP.jumpDeckTo(idx);
-      toast(`已定位到第 ${idx + 1} 张`);
+      toast(`已定位到第 ${idx + 1} 张，继续选片`);
     },
 
     deckGridBatchQueue() {
-      if (!S.sheet) return;
-      const ids = [...S.sheet.batch];
+      if (!S.subpage || S.subpage.type !== 'deckGrid') return;
+      const ids = [...S.subpage.batch];
       let cnt = 0;
       ids.forEach(id => {
         const it = itemById(id);
@@ -2374,34 +2606,48 @@
           cnt++;
         }
       });
-      S.sheet = null;
+      S.subpage = null;
       render();
       pulsePending();
       toast(`已批量加入待删除 · ${cnt} 项`);
     },
 
     deckGridBatchKeep() {
-      if (!S.sheet || !S.deck) return;
-      S.sheet.batch.forEach(id => {
+      if (!S.subpage || S.subpage.type !== 'deckGrid' || !S.deck) return;
+      S.subpage.batch.forEach(id => {
         if (!S.deck.keptIds.includes(id)) S.deck.keptIds.push(id);
       });
-      const n = S.sheet.batch.length;
-      S.sheet = null;
+      const n = S.subpage.batch.length;
+      S.subpage.batch = [];
+      S.subpage.picking = false;
       render();
       toast(`已标记保留 ${n} 项`);
     },
 
     deckGridBatchAlbum() {
-      if (!S.sheet || !S.sheet.batch || S.sheet.batch.length === 0) return;
-      const ids = [...S.sheet.batch];
-      S.sheet = { type: 'albumPicker', ids, origin: 'deck' };
+      if (!S.subpage || S.subpage.type !== 'deckGrid' || S.subpage.batch.length === 0) return;
+      S.sheet = { type: 'albumPicker', ids: [...S.subpage.batch], origin: 'deck', query: '' };
       render();
+    },
+    deckGridShare() {
+      if (!S.subpage || S.subpage.type !== 'deckGrid' || S.subpage.batch.length === 0) return;
+      APP.doShare(`${S.subpage.batch.length} 项照片`);
     },
 
     // Album picker & membership
     openAlbumPicker(ids, origin) {
-      S.sheet = { type: 'albumPicker', ids, origin };
+      S.sheet = { type: 'albumPicker', ids, origin, query: '' };
       render();
+    },
+    setAlbumQuery(v) {
+      if (!S.sheet || S.sheet.type !== 'albumPicker') return;
+      S.sheet.query = v;
+      render();
+      const inp = document.getElementById('album-q');
+      if (inp) {
+        inp.focus();
+        if (inp.setSelectionRange) inp.setSelectionRange(v.length, v.length);
+      }
     },
 
     toggleAutoNext() {
@@ -2413,21 +2659,44 @@
       if (!S.sheet || S.sheet.type !== 'albumPicker') return;
       const alb = S.albums.find(a => a.id === albumId);
       if (!alb) return;
+      const ids = S.sheet.ids;
+      const inIds = ids.filter(id => (itemById(id)?.albums || []).includes(albumId));
+      const origin = S.sheet.origin;
+
+      // Toggle semantics: everything already inside -> remove (lossless); otherwise add the missing ones.
+      if (inIds.length === ids.length) {
+        ids.forEach(id => {
+          const it = itemById(id);
+          if (it) it.albums = it.albums.filter(a => a !== albumId);
+        });
+        if (origin === 'deck' && S.deck) {
+          S.deck.currentJoins.delete(albumId);
+          S.deck.steps.push({
+            type: 'leave',
+            photoId: ids[0],
+            photoIds: [...ids],
+            albumId,
+            albumTitle: alb.title,
+            summary: `已从「${alb.title}」移出`,
+            undoLabel: '撤销移出'
+          });
+        }
+        render();
+        toast(`已从「${alb.title}」移出 ${ids.length} 项，原图仍保留在图库`);
+        return;
+      }
+
       const newlyAddedIds = [];
-      let skipped = 0;
-      S.sheet.ids.forEach(id => {
+      ids.forEach(id => {
         const it = itemById(id);
-        if (!it) return;
-        if (it.albums.includes(albumId)) {
-          skipped++;
-        } else {
+        if (it && !it.albums.includes(albumId)) {
           it.albums.push(albumId);
-          alb.empty = false;
           newlyAddedIds.push(id);
         }
       });
-      const newlyAdded = newlyAddedIds.length;
-      if (newlyAdded > 0 && S.sheet.origin === 'deck' && S.deck) {
+      alb.empty = false;
+      const skipped = ids.length - newlyAddedIds.length;
+      if (origin === 'deck' && S.deck) {
         S.deck.currentJoins.add(albumId);
         S.deck.steps.push({
           type: 'join',
@@ -2435,18 +2704,14 @@
           photoIds: newlyAddedIds,
           albumId,
           albumTitle: alb.title,
-          summary: newlyAdded > 1 ? `已将 ${newlyAdded} 张加入「${alb.title}」` : `已加入「${alb.title}」`,
+          summary: newlyAddedIds.length > 1 ? `已将 ${newlyAddedIds.length} 张加入「${alb.title}」` : `已加入「${alb.title}」`,
           undoLabel: '撤销本次加入'
         });
       }
+      S.albumDetailPicking = false;
+      S.albumDetailSelected.clear();
 
-      if (newlyAdded === 0) {
-        toast(`原已在「${alb.title}」中（跳过重复写入）`);
-        render();
-        return;
-      }
-
-      if (S.sheet.origin === 'deck' && S.autoNextAfterAlbum) {
+      if (origin === 'deck' && S.autoNextAfterAlbum && ids.length === 1) {
         S.sheet = null;
         const list = deckItems();
         if (S.deck && S.deck.cursor < list.length - 1) S.deck.cursor += 1;
@@ -2454,24 +2719,36 @@
         saveDeckResume();
         toast(`✓ 已加入「${alb.title}」并翻到下一张`);
       } else {
-        if (S.sheet.origin !== 'deck') S.sheet = null;
-        toast(skipped > 0 ? `✓ 新增 ${newlyAdded} 项加入「${alb.title}」，${skipped} 项原已在内` : `✓ 已加入「${alb.title}」（原图保留）`);
+        toast(skipped > 0
+          ? `✓ 新增 ${newlyAddedIds.length} 项加入「${alb.title}」，${skipped} 项原已在内（再点可移出）`
+          : `✓ 已加入「${alb.title}」（再点可移出，原图保留）`);
       }
-      S.albumDetailPicking = false;
-      S.albumDetailSelected.clear();
       render();
     },
 
     createAlbumAndAdd() {
-      const idx = S.albums.length + 1;
-      const newAlb = { id: 'alb-new-' + idx, title: '新建相簿 ' + idx, color: '#007AFF', editable: true, canRemove: true, empty: false };
-      S.albums.unshift(newAlb);
-      APP.applyAddToAlbum(newAlb.id);
+      if (!S.sheet || S.sheet.type !== 'albumPicker') return;
+      const q = (S.sheet.query || '').trim();
+      if (!q) {
+        const inp = document.getElementById('album-q');
+        if (inp) inp.focus();
+        toast('先在上方输入相簿名称，再点新建');
+        return;
+      }
+      let alb = S.albums.find(a => a.title === q && !S.deletedIds.has(a.id));
+      if (!alb) {
+        alb = { id: 'alb-new-' + (S.albums.length + 1) + '-' + Math.floor(Math.random() * 1000), title: q, color: '#007AFF', editable: true, canRemove: true, empty: true };
+        S.albums.unshift(alb);
+      }
+      S.sheet.query = '';
+      APP.applyAddToAlbum(alb.id);
     },
 
     promptCreateAlbum() {
-      const idx = S.albums.length + 1;
-      const newAlb = { id: 'alb-new-' + idx, title: '旅行精选 ' + idx, color: '#007AFF', editable: true, canRemove: true, empty: true };
+      let name = '';
+      if (typeof window.prompt === 'function') name = (window.prompt('新相簿名称', '') || '').trim();
+      if (!name) name = '旅行精选 ' + (S.albums.length + 1);
+      const newAlb = { id: 'alb-new-' + (S.albums.length + 1) + '-' + Math.floor(Math.random() * 1000), title: name, color: '#007AFF', editable: true, canRemove: true, empty: true };
       S.albums.unshift(newAlb);
       render();
       toast(`已新建相簿「${newAlb.title}」`);
@@ -2517,14 +2794,12 @@
       S.compressKind = k;
       S.compressSelectedIds = new Set();
       S.compressTrialActive = false;
+      S.compressTarget = null;
       render();
     },
     toggleCompressPick(id) {
-      if (S.compressSelectedIds.has(id)) {
-        if (S.compressSelectedIds.size > 1) S.compressSelectedIds.delete(id);
-      } else {
-        S.compressSelectedIds.add(id);
-      }
+      if (S.compressSelectedIds.has(id)) S.compressSelectedIds.delete(id);
+      else S.compressSelectedIds.add(id);
       S.compressTrialActive = false;
       render();
     },
@@ -2533,8 +2808,9 @@
       render();
       toast(S.compressKind === 'video' ? '前 6 秒试压完成 · 音轨校验正常' : '预览生成完成，可拖动对比');
     },
-    setVideoPreset(p) { S.compressVideoPreset = p; render(); },
-    setPhotoQuality(v) { S.compressQuality = Number(v); render(); },
+    setVideoPreset(p) { S.compressVideoPreset = p; S.compressTarget = null; render(); },
+    setPhotoQuality(v) { S.compressQuality = Number(v); S.compressTarget = null; render(); },
+    setCompressTarget(v) { S.compressTarget = v ? Number(v) : null; render(); },
 
     executeCompressSave() {
       if (!S.isPro) {
@@ -2542,25 +2818,25 @@
         render();
         return;
       }
-      const items = [...S.compressSelectedIds].map(itemById).filter(Boolean);
+      const items = compressSelected();
       if (!items.length) return;
-      const ratio = S.compressKind === 'video'
-        ? (S.compressVideoPreset === '720p' ? 0.23 : 0.42)
-        : S.compressKind === 'live' ? 0.34 : (S.compressQuality / 100) * 0.55;
-      const freeMB = effectiveFreeMB();
-      const totalCopy = items.reduce((s, i) => s + (i.bytesMB || 0) * ratio, 0);
-      const batch = (totalCopy * 1.3 > freeMB || (S.lowDisk && totalCopy > 100)) ? [items[0]] : items;
+      const tight = compressTight(items);
+      const batch = tight ? [items[0]] : items;
 
       batch.forEach(it => {
         S.compressCopies.unshift({
           sourceId: it.id,
           copyTitle: it.title + (S.compressKind === 'live' ? '（静态副本）' : '（压缩副本）'),
           origMB: it.bytesMB || 0,
-          copyMB: (it.bytesMB || 0) * ratio,
+          copyMB: compressCopyMB(it),
           hasAudio: it.kind === 'video',
           isLiveStill: S.compressKind === 'live'
         });
       });
+      S.compressLastBatch = batch.length;
+      S.compressRemaining = items.length - batch.length;
+      S.compressTrialActive = false;
+      S.subpage = { type: 'compressResult' };
       render();
       toast(`已另存 ${batch.length} 份副本，原件保留未删除`);
     },
@@ -2572,18 +2848,61 @@
       toast('已将原件移入待删除，新副本保留在图库');
     },
 
-    // Albums Tab Actions
+    openCompressSetup() {
+      if (compressSelected().length === 0) { toast('先点选要压缩的文件'); return; }
+      S.compressTrialActive = false;
+      S.subpage = { type: 'compressSetup' };
+      render();
+    },
+    openCompressResult() {
+      S.compressLastBatch = S.compressCopies.length;
+      S.compressRemaining = 0;
+      S.subpage = { type: 'compressResult' };
+      render();
+    },
+    doShare(label) {
+      if (navigator.share) {
+        navigator.share({ title: label }).catch(() => {});
+      } else {
+        toast(`已调起系统分享面板（演示）：${label}`);
+      }
+    },
+    shareItem(id) {
+      const it = itemById(id);
+      APP.doShare(it ? it.title : '照片');
+    },
+    shareCopy(idx) {
+      const c = S.compressCopies[idx];
+      APP.doShare(c ? c.copyTitle : '副本');
+    },
+    openSearch() {
+      S.tab = 'cleanup';
+      S.subpage = null;
+      render();
+      const inp = document.getElementById('global-search-input');
+      if (inp) inp.focus();
+    },
+    openLibrary() {
+      S.tab = 'review';
+      S.subpage = { type: 'library' };
+      render();
+    },
+    openSettingsSheet() { APP.switchTab('me'); },
+
+    // Albums Actions
     setAlbumSegment(seg) { S.albumSegment = seg; render(); },
     openAlbumDetail(id) {
+      const from = S.subpage && S.subpage.type === 'library' ? 'library' : null;
       S.albumDetailPicking = false;
       S.albumDetailSelected.clear();
-      S.subpage = { type: 'albumDetail', albumId: id };
+      S.subpage = { type: 'albumDetail', albumId: id, from };
       render();
     },
     openTripDetail(id) {
+      const from = S.subpage && S.subpage.type === 'library' ? 'library' : null;
       S.albumDetailPicking = false;
       S.albumDetailSelected.clear();
-      S.subpage = { type: 'tripDetail', tripId: id };
+      S.subpage = { type: 'tripDetail', tripId: id, from };
       render();
     },
     toggleAlbumDetailPicking() {
@@ -2605,7 +2924,6 @@
     // Sheets & Utilities
     openGoalSheet() { S.sheet = { type: 'goal' }; render(); },
     openSpaceExplain() { S.sheet = { type: 'spaceExplain' }; render(); },
-    openSettingsSheet() { S.sheet = { type: 'settings' }; render(); },
     closeSheet() { S.sheet = null; render(); },
 
     // One-click 6 Validation Scenario Runners
@@ -2622,7 +2940,7 @@
         S.tab = 'cleanup';
         S.searchQuery = '车票';
         render();
-        toast('情境 2：对比 12A / 13A 差异，点车票可一键找 2025-10-14 当天无地点合影');
+        toast('情境 2：对比 12A / 13A；点车票找同日合影，再到 选片 › 相簿·行程·地点 分开两次京都');
       } else if (n === 3) {
         APP.startDeck('trip-kyoto-2025', '2025 京都秋游（含合影）');
         const list = deckItems();
@@ -2645,8 +2963,10 @@
         S.compressKind = 'video';
         S.compressSelectedIds = new Set(['m-concert-orig', 'm-concert-narration']);
         S.lowDisk = true;
+        S.compressTarget = null;
         render();
-        toast('情境 6：已开启剩余空间紧张，体验留声试压、两份结果与实况转静态');
+        APP.openCompressSetup();
+        toast('情境 6：已开启剩余空间紧张，体验留声试压、分批另存与两份结果');
       }
     }
   };
