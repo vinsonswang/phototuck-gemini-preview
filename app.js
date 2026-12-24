@@ -1,21 +1,16 @@
 (function () {
   'use strict';
 
-  // Register PWA Service Worker when served over HTTP(S) with auto-update check
+  // Clean up any legacy Cache-First Service Worker so iPhone Home Screen PWA always gets live updates
   if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
-    navigator.serviceWorker.register('./sw.js').then((reg) => {
-      if (reg && typeof reg.update === 'function') reg.update().catch(() => {});
-    }).catch(() => {});
-    let swRefreshed = false;
-    if (typeof navigator.serviceWorker.addEventListener === 'function') {
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (swRefreshed) return;
-        swRefreshed = true;
-        if (window.location && typeof window.location.reload === 'function') {
-          window.location.reload();
-        }
+    navigator.serviceWorker.getRegistrations().then((regs) => {
+      regs.forEach((reg) => {
+        if (reg && typeof reg.unregister === 'function') reg.unregister().catch(() => {});
       });
-    }
+    }).catch(() => {});
+  }
+  if ('caches' in window) {
+    caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
   }
 
   // Detect iOS standalone PWA or mobile viewport
@@ -273,7 +268,8 @@
   function renderThemeButton() {
     return `
       <button class="theme-pill-btn ${S.dark ? 'is-dark' : ''}" onclick="APP.toggleTheme()" aria-label="${S.dark ? '切换为浅色模式' : '切换为深色模式'}" title="${S.dark ? '切换为浅色模式' : '切换为深色模式'}">
-        ${S.dark ? iconSvg('sun', 16) : iconSvg('moon', 15)}
+        ${S.dark ? iconSvg('sun', 15) : iconSvg('moon', 14)}
+        <span>${S.dark ? '浅色' : '深色'}</span>
       </button>
     `;
   }
@@ -1608,6 +1604,7 @@
           <button class="list-row" onclick="APP.togglePro()"><div style="flex:1;font-size:13.5px;font-weight:600;">Pro 买断权益</div><span style="font-size:12px;font-weight:700;color:var(--blue);">${S.isPro ? '已解锁' : '免费版'}</span></button>
         </div>
         <button class="btn btn-neutral btn-full" onclick="APP.resetAll()">重置全部体验数据</button>
+        <div style="text-align:center;font-size:11px;color:var(--text-3);margin-top:10px;">Gemini 独立交互版 · v4（在线即时更新）</div>
       `;
     }
 
