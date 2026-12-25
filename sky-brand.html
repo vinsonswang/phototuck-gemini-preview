@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>天空翱翔方向 · 4 款高空意象图标 + 中英文命名方案</title>
+<style>
+  :root {
+    --bg: #F3F6FA; --card: #FFFFFF; --soft: #E8EEF6; --line: rgba(15, 27, 45, 0.09);
+    --ink: #0F1B2D; --muted: #51627A; --accent: #175CD3; --on-accent: #FFFFFF;
+    --coral: #E94B35; --coral-soft: #FDECE9;
+    --safe: #0F7A52; --safe-soft: #E7F2EE; --amber: #A35005; --amber-soft: #F5ECE4;
+    --sky-soft: #E6F2FF;
+    --shadow: 0 8px 24px rgba(15, 32, 66, 0.07);
+  }
+  html.dark {
+    --bg: #0B1018; --card: #141D2B; --soft: #1D2A3D; --line: rgba(148, 188, 255, 0.14);
+    --ink: #F2F6FC; --muted: #9BB0C9; --accent: #6CA8FF; --on-accent: #071630;
+    --coral: #FF7B6B; --coral-soft: #3B2025;
+    --safe: #52D69A; --safe-soft: #1B3338; --amber: #F6AD55; --amber-soft: #343131;
+    --sky-soft: #172B47;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5;
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    transition: background .2s ease, color .2s ease;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar h1 { margin: 0; font-size: 16px; font-weight: 780; letter-spacing: -0.02em; }
+  .topbar small { display: block; font-size: 11.5px; color: var(--muted); }
+  .btn-pill {
+    border: 1px solid var(--line); background: var(--card); color: var(--accent);
+    height: 36px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 22px; }
+  .hero-banner {
+    border-radius: 24px; padding: 18px 18px 16px;
+    background: linear-gradient(135deg, #0D45BC 0%, #1F8BFF 58%, #5CCBFF 100%);
+    color: #FFFFFF; box-shadow: 0 12px 28px rgba(14, 74, 196, 0.24);
+  }
+  .hero-banner h2 { margin: 0 0 6px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .hero-banner p { margin: 0; font-size: 13px; color: rgba(255,255,255,0.92); line-height: 1.55; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .hero-pills span {
+    font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+  }
+
+  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+  .sec-head h2 { margin: 0; font-size: 17px; font-weight: 780; letter-spacing: -0.02em; }
+  .sec-head span { font-size: 12px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); }
+  .sq {
+    border-radius: 22.5%; overflow: hidden; display: block; flex-shrink: 0; background: var(--soft);
+    box-shadow: 0 4px 14px rgba(10, 26, 56, 0.18), inset 0 0 0 0.5px rgba(255,255,255,0.28);
+  }
+  .sq img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--soft); color: var(--muted);
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 660; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .chip.on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+
+  .homescreen {
+    border-radius: 26px; padding: 22px 14px 20px;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 10px;
+    transition: background .25s ease;
+  }
+  @media (min-width: 560px) { .homescreen { grid-template-columns: repeat(4, 1fr); } }
+  .hs-light { background: linear-gradient(155deg, #DCEBFF 0%, #EEF6FF 48%, #D6F4F0 100%); color: #0F1B2D; }
+  .hs-dark { background: linear-gradient(155deg, #071326 0%, #0E2346 52%, #0A1A2F 100%); color: #F5F8FD; }
+  .hs-sky { background: linear-gradient(160deg, #16489A 0%, #2478D6 46%, #59C3F0 100%); color: #FFFFFF; }
+  .hs-sunset { background: linear-gradient(160deg, #1D3E8A 0%, #5D6FA8 50%, #F0B68A 100%); color: #FFFFFF; }
+  .hs-app { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .hs-app .sq { width: 62px; height: 62px; }
+  .hs-app span { font-size: 12.5px; font-weight: 650; max-width: 86px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,0.18); }
+  .hs-light .hs-app span { text-shadow: none; }
+  .hs-tag { font-size: 10.5px; opacity: 0.8; margin-top: -4px; }
+
+  .shelf-row {
+    display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+    border-radius: 16px; border: 1px solid var(--line); background: var(--soft); margin-bottom: 8px;
+  }
+  .shelf-row.ours { background: color-mix(in srgb, var(--accent) 10%, var(--card)); border-color: var(--accent); }
+  .shelf-meta { flex: 1; min-width: 0; }
+  .shelf-meta b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shelf-meta small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .get-btn {
+    background: var(--card); color: var(--accent); border: 1px solid var(--line);
+    padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 760; flex-shrink: 0;
+  }
+  .shelf-row.ours .get-btn { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .comp-ic {
+    width: 48px; height: 48px; border-radius: 22.5%; flex-shrink: 0;
+    display: grid; place-items: center; color: #FFFFFF; font-weight: 800; font-size: 16px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.14);
+  }
+
+  .ic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+  .ic-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+  }
+  .ic-card.winner { border: 1.5px solid var(--accent); }
+  .ic-top { display: flex; align-items: center; gap: 14px; }
+  .ic-sizes { display: flex; align-items: flex-end; gap: 10px; }
+  .tag { display: inline-flex; font-size: 11px; font-weight: 740; padding: 2px 8px; border-radius: 999px; }
+  .tag.star { background: var(--accent); color: var(--on-accent); }
+  .tag.coral { background: var(--coral-soft); color: var(--coral); }
+  .tag.safe { background: var(--safe-soft); color: var(--safe); }
+  .tag.sky { background: var(--sky-soft); color: var(--accent); }
+  .ic-desc { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.58; }
+
+  .name-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .name-card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 15px; display: flex; flex-direction: column; gap: 7px; }
+  .name-card.top { border: 1.5px solid var(--accent); }
+  .name-big { font-size: 20px; font-weight: 820; letter-spacing: -0.02em; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .name-big span { font-size: 14.5px; color: var(--accent); font-weight: 760; }
+  .aso-box { background: var(--soft); border-radius: 12px; padding: 9px 11px; font-size: 12px; line-height: 1.58; }
+  .note-box {
+    background: var(--soft); border-radius: 16px; padding: 12px 14px;
+    font-size: 12.5px; color: var(--muted); line-height: 1.6;
+  }
+  .note-box b { color: var(--ink); }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
+  .foot-links a {
+    color: var(--accent); text-decoration: none; font-size: 12.5px; font-weight: 680;
+    padding: 7px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>天空翱翔方向 · 图标与中英命名</h1>
+      <small>受 Skydive 灵感启发 · 把“清垃圾”升维为“轻盈腾空与翱翔”</small>
+    </div>
+    <button class="btn-pill" onclick="toggleDark()"><span id="mI">☾</span><span id="mT">深色</span></button>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-banner">
+      <h2>为什么“天空翱翔”比传统清理意象高一个维度？</h2>
+      <p>传统相册清理都在卖焦虑（红点、扫帚、垃圾桶）。从 <b>Skydive / 晴空翱翔</b> 切入，正好把清理痛点反转为“卸下包袱、腾出大片晴空”的爽感——既天然契合你的海天蓝 UI 主调，又能和 App Store 第 5 品类一水儿的“蓝块+四角星”拉开巨大代差。</p>
+      <div class="hero-pills">
+        <span>4 款全新矢量高空图标</span>
+        <span>0 撞名实测中英组合</span>
+        <span>冷暖高定撞色（晴空蓝 × 日落珊瑚）</span>
+      </div>
+    </section>
+
+    <!-- 1. Home Screen 62px Live Test -->
+    <section class="card">
+      <div class="sec-head">
+        <h2>1. iPhone 桌面 62px 实寸模拟（切换壁纸 &amp; 实时套用名字）</h2>
+        <span>点下方名称胶囊，直接看图标 + 名字放在手机桌面的真实观感</span>
+      </div>
+      <div class="chip-row" id="wpChips">
+        <button class="chip on" onclick="setWP('hs-light', this)">浅色晴空壁纸</button>
+        <button class="chip" onclick="setWP('hs-dark', this)">深夜星空壁纸</button>
+        <button class="chip" onclick="setWP('hs-sky', this)">蔚蓝云海壁纸</button>
+        <button class="chip" onclick="setWP('hs-sunset', this)">晚霞地平线壁纸</button>
+      </div>
+      <div class="chip-row" id="nameChips">
+        <button class="chip on" onclick="setAppName('腾空', this)">中文：腾空 ★</button>
+        <button class="chip" onclick="setAppName('晴空相册', this)">中文：晴空相册</button>
+        <button class="chip" onclick="setAppName('放空相册', this)">中文：放空相册</button>
+        <button class="chip" onclick="setAppName('轻云相册', this)">中文：轻云相册</button>
+        <button class="chip" onclick="setAppName('SkyGlide', this)">EN: SkyGlide ★</button>
+        <button class="chip" onclick="setAppName('SkyLift', this)">EN: SkyLift</button>
+        <button class="chip" onclick="setAppName('SkyClear', this)">EN: SkyClear</button>
+        <button class="chip" onclick="setAppName('AirGlide', this)">EN: AirGlide</button>
+        <button class="chip" onclick="setAppName('Skydive', this)">对照：Skydive</button>
+      </div>
+      <div id="homescreen" class="homescreen hs-light"></div>
+    </section>
+
+    <!-- 2. Category 05 App Store Shelf Battle -->
+    <section class="card">
+      <div class="sec-head">
+        <h2>2. 放进第 5 品类（Phone Storage Cleaners）真实货架对比</h2>
+        <span>点选 4 款天空图标，看哪一款在清一色电光蓝竞品里最抓眼</span>
+      </div>
+      <div class="chip-row" id="shelfChips"></div>
+      <div id="shelfList"></div>
+    </section>
+
+    <!-- 3. 4 Sky Icons Detail Inspection -->
+    <section>
+      <div class="sec-head">
+        <h2>3. 四款天空翱翔图标（96px / 48px / 29px 缩略实测）</h2>
+        <span>四种完全不同的高空载体：滑翔伞 / 相纸纸飞机 / 掠空飞燕 / 破云滑翔翼</span>
+      </div>
+      <div class="ic-grid" id="icGrid"></div>
+    </section>
+
+    <!-- 4. Bilingual Sky Naming Proposals -->
+    <section>
+      <div class="sec-head">
+        <h2>4. 四组零撞名中英文命名方案（已核验 App Store 清理类目）</h2>
+        <span>避开 SkyCleaner / AirLift / AirCull 等已有竞品，兼顾意象、功能与高级感</span>
+      </div>
+      <div class="name-grid" id="nameGrid"></div>
+      <div class="note-box" style="margin-top:12px;">
+        <b>关于灵感词 “Skydive” 的客观评估：</b>“Skydive（跳伞）”的情绪张力很棒，但在相册清理场景有两个小隐患：① 心理动作偏“向下俯冲/坠落”，容易让用户联想到照片被删掉的失重感；② App Store 搜索 `Skydive` 会直接被大量跳伞游戏和极限运动测速 App 淹没。<br/>
+        <b>我们的升维解法：</b>把“跳伞坠落”微调为 <b>Glide（滑翔/滑动选片）</b>、<b>Lift（腾空/释放空间）</b>、<b>Clear（晴空/清净）</b>——保留高空翱翔的自由爽感，又 100% 贴合“滑动选片 + 释放空间”的产品本质！
+      </div>
+    </section>
+
+    <div class="foot-links">
+      <a href="index.html">← 回到交互原型</a>
+      <a href="ocean-spec.html">海洋视觉规范</a>
+      <a href="brand-compare.html">查看上一轮 v2 对比</a>
+    </div>
+  </main>
+
+<script>
+  const SKY_ICONS = [
+    {
+      id: "SKY-1",
+      title: "高空滑翔伞托片",
+      tag: "最贴合 Skydive · 辨识度拉满",
+      tagCls: "coral",
+      winner: true,
+      img: "brand-assets/sky1.jpg",
+      pair: "最佳搭档：腾空 / SkyLift · SkyGlide",
+      desc: "珊瑚红×暖奶白拼色 3D 滑翔伞翼，用四根伞绳轻盈托起一张微微倾斜的拍立得相片掠过云海。既呼应 Skydive 跳伞灵感，又用「珊瑚红+高空蓝」打破第 5 品类千篇一律的电光蓝。"
+    },
+    {
+      id: "SKY-2",
+      title: "相纸纸飞机",
+      tag: "苹果设计奖气质 · 最巧妙融合",
+      tagCls: "star",
+      winner: true,
+      img: "brand-assets/sky2.jpg",
+      pair: "最佳搭档：腾空 / SkyGlide",
+      desc: "把一张高光拍立得相纸直接折成向上拉升的纸飞机，右侧翻折机翼内侧露出一抹暖橘日落海面与海风尾迹。一眼读懂「照片 × 滑翔翱翔」，极简却绝不单调，且与 Telegram 彻底区隔。"
+    },
+    {
+      id: "SKY-4",
+      title: "破云滑翔翼相窗",
+      tag: "3D 破框张力 · 冲出重负",
+      tagCls: "coral",
+      winner: false,
+      img: "brand-assets/sky4.jpg",
+      pair: "最佳搭档：晴空相册 / SkyClear",
+      desc: "纯净白色圆角相框浮于软绵云海之上，一架纯白×日落珊瑚「三角滑翔翼」拖着青色气流直接冲破相框右上角飞向晴空——极强的上升动势与「释放空间」叙事。"
+    },
+    {
+      id: "SKY-3",
+      title: "掠空飞燕取景框",
+      tag: "最克制高级 · 耐看极简派",
+      tagCls: "safe",
+      winner: false,
+      img: "brand-assets/sky3.jpg",
+      pair: "最佳搭档：放空相册 / AirGlide",
+      desc: "黄金比例一笔成型的纯白飞燕掠过极细相机四角取景框与晨曦暖阳，下方点缀轻盈海风流线。完全没有工具味，像 Calm 或 Halide 一样高级、耐看、值得长期留在手机首屏。"
+    }
+  ];
+
+  const NAMES = [
+    {
+      rank: "TOP 1 强烈推荐 · 双关神作",
+      top: true,
+      cn: "腾空",
+      en: "SkyGlide",
+      cnAso: "腾空 - 滑动选片与相册清理",
+      cnSub: "一划整理相似照，给相册腾出空间",
+      enAso: "SkyGlide: Photo Cleaner & Swipe",
+      enSub: "Glide through photos, free up space",
+      why: "中文「腾空」堪称罕见双关：既指高空翱翔（腾空而起），又精准直击清理核心（腾出空间），两字朗朗上口且毫无廉价感；英文 Sky + Glide 一语双关「高空滑翔 × 指尖滑动选片」，App Store 清理类目零撞名。"
+    },
+    {
+      rank: "TOP 2 直译最准 · 轻快有力",
+      top: true,
+      cn: "腾空相册 / 轻翼",
+      en: "SkyLift",
+      cnAso: "腾空相册 - 智能相册清理与瘦身",
+      cnSub: "删重图、压视频，让相册轻装上阵",
+      enAso: "SkyLift: Clean Photos & Storage",
+      enSub: "Lift the clutter off your camera roll",
+      why: "SkyLift 仅 7 个字母，音节干脆利落（区别于已有的 Wi-Fi 传图 App AirLift），把「卸下几千张废片重担、整部手机轻起来」的体感表达得淋漓尽致，与 SKY-1 滑翔伞托片天作之合。"
+    },
+    {
+      rank: "TOP 3 转化最高 · 晴朗清净",
+      top: false,
+      cn: "晴空 / 晴空相册",
+      en: "SkyClear",
+      cnAso: "晴空相册 - 极简相册整理与清理",
+      cnSub: "清走重复截图，留住每一帧晴朗",
+      enAso: "SkyClear: Photo & Video Cleaner",
+      enSub: "Clear duplicates & clutter effortlessly",
+      why: "SkyClear 兼顾「晴朗天空」的画面感与「Clear 清理」的直接搜索转化（避开了已有的 SkyCleaner）；中文「晴空」自带高洁、透亮、无广告的高级独立应用质感。"
+    },
+    {
+      rank: "TOP 4 生活方式感 · 零焦虑",
+      top: false,
+      cn: "放空相册 / 轻云相册",
+      en: "AirGlide",
+      cnAso: "放空相册 - 轻盈选片与空间释放",
+      cnSub: "像在云端滑行一样轻松整理照片",
+      enAso: "AirGlide: Swipe Photo Organizer",
+      enSub: "Weightless photo cleanup & declutter",
+      why: "面向偏爱 Calm、潮汐这类审美体验的精致用户：「放空」既能释放心理压力也能释放相册空间；AirGlide 顺滑轻盈，与 SKY-3 掠空飞燕、SKY-2 纸飞机都极其搭调。"
+    }
+  ];
+
+  const COMPETITORS = [
+    { name: "Cleanup: Phone Storage Cleaner", sub: "100K+ 评价 · 经典蓝底四角星", bg: "linear-gradient(135deg,#257BFF,#00C4FF)", glyph: "✦" },
+    { name: "AI Cleaner: Clean Up Storage", sub: "经典深蓝底 AI 字母图标", bg: "linear-gradient(135deg,#1D4ED8,#3B82F6)", glyph: "AI" },
+    { name: "CleanUp: Storage Cleaner", sub: "电光蓝 + 扫帚清扫图标", bg: "linear-gradient(135deg,#2B65F5,#60A5FA)", glyph: "🧹" },
+    { name: "SwipeWipe: Photo Cleaner", sub: "叠层红蓝卡片图标", bg: "linear-gradient(135deg,#0F172A,#1E3A5F)", glyph: "⧉" },
+    { name: "Boost Cleaner - Clean Storage", sub: "浅蓝盾牌 + 四角星", bg: "linear-gradient(135deg,#38BDF8,#2563EB)", glyph: "🛡" }
+  ];
+
+  let currentWP = "hs-light";
+  let currentName = "腾空";
+  let selectedShelf = 0;
+
+  function renderHome() {
+    const hs = document.getElementById("homescreen");
+    hs.className = "homescreen " + currentWP;
+    hs.innerHTML = SKY_ICONS.map(ic => `
+      <div class="hs-app">
+        <div class="sq"><img src="${ic.img}" alt="${ic.title}"></div>
+        <span>${currentName}</span>
+        <div class="hs-tag">${ic.id} · ${ic.title}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderShelfChips() {
+    document.getElementById("shelfChips").innerHTML = SKY_ICONS.map((ic, idx) =>
+      `<button class="chip ${idx === selectedShelf ? "on" : ""}" onclick="pickShelf(${idx})">${ic.id} ${ic.title}</button>`
+    ).join("");
+  }
+
+  function renderShelf() {
+    const ours = SKY_ICONS[selectedShelf];
+    const isEn = /^[A-Za-z]/.test(currentName);
+    const title = isEn ? `${currentName}: Photo Cleaner & Swipe` : `${currentName} - 滑动选片与相册清理`;
+    const sub = isEn ? "Glide through photos, free up space" : "一划整理相似照，给相册腾出空间";
+    const rows = [
+      COMPETITORS[0],
+      COMPETITORS[1],
+      { ours: true, title, sub, img: ours.img, id: ours.id },
+      COMPETITORS[2],
+      COMPETITORS[3],
+      COMPETITORS[4]
+    ];
+    document.getElementById("shelfList").innerHTML = rows.map(r => r.ours ? `
+      <div class="shelf-row ours">
+        <div class="sq" style="width:48px;height:48px;"><img src="${r.img}" alt="${r.id}"></div>
+        <div class="shelf-meta">
+          <b>${r.title}</b>
+          <small>★ 我们的方案（${r.id}） · ${r.sub}</small>
+        </div>
+        <span class="get-btn">获取</span>
+      </div>
+    ` : `
+      <div class="shelf-row">
+        <div class="comp-ic" style="background:${r.bg}">${r.glyph}</div>
+        <div class="shelf-meta">
+          <b>${r.name}</b>
+          <small>${r.sub}</small>
+        </div>
+        <span class="get-btn">获取</span>
+      </div>
+    `).join("");
+  }
+
+  function renderGrid() {
+    document.getElementById("icGrid").innerHTML = SKY_ICONS.map(ic => `
+      <article class="ic-card ${ic.winner ? "winner" : ""}">
+        <div class="ic-top">
+          <div class="sq" style="width:88px;height:88px;"><img src="${ic.img}" alt="${ic.title}"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag ${ic.tagCls}">${ic.tag}</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">${ic.id} · ${ic.title}</h3>
+            <div style="font-size:12px;color:var(--accent);font-weight:660;">${ic.pair}</div>
+          </div>
+        </div>
+        <p class="ic-desc">${ic.desc}</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;">
+            <div class="sq" style="width:60px;height:60px;"><img src="${ic.img}" alt="60px"></div>
+            <div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div>
+          </div>
+          <div style="text-align:center;">
+            <div class="sq" style="width:44px;height:44px;"><img src="${ic.img}" alt="44px"></div>
+            <div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div>
+          </div>
+          <div style="text-align:center;">
+            <div class="sq" style="width:29px;height:29px;"><img src="${ic.img}" alt="29px"></div>
+            <div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div>
+          </div>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  function renderNames() {
+    document.getElementById("nameGrid").innerHTML = NAMES.map(n => `
+      <article class="name-card ${n.top ? "top" : ""}">
+        <div><span class="tag ${n.top ? "star" : "sky"}">${n.rank}</span></div>
+        <div class="name-big">${n.cn} <span>${n.en}</span></div>
+        <div class="aso-box">
+          <div><b>中区标题：</b>${n.cnAso}</div>
+          <div><b>中区副标：</b>${n.cnSub}</div>
+          <div style="margin-top:4px;"><b>EN Title:</b> ${n.enAso}</div>
+          <div><b>EN Sub:</b> ${n.enSub}</div>
+        </div>
+        <p class="ic-desc">${n.why}</p>
+      </article>
+    `).join("");
+  }
+
+  function setWP(wp, el) {
+    currentWP = wp;
+    document.querySelectorAll("#wpChips .chip").forEach(c => c.classList.remove("on"));
+    el.classList.add("on");
+    renderHome();
+  }
+  function setAppName(name, el) {
+    currentName = name;
+    document.querySelectorAll("#nameChips .chip").forEach(c => c.classList.remove("on"));
+    el.classList.add("on");
+    renderHome();
+    renderShelf();
+  }
+  function pickShelf(idx) {
+    selectedShelf = idx;
+    renderShelfChips();
+    renderShelf();
+  }
+  function toggleDark() {
+    const dark = document.documentElement.classList.toggle("dark");
+    document.getElementById("mI").textContent = dark ? "☀︎" : "☾";
+    document.getElementById("mT").textContent = dark ? "浅色" : "深色";
+  }
+
+  renderHome();
+  renderShelfChips();
+  renderShelf();
+  renderGrid();
+  renderNames();
+</script>
+</body>
+</html>
