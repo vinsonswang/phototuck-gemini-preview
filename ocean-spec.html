@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>海洋高定（晴日海盐 / 深海夜汐）视觉与图标规范标本</title>
+<style>
+  :root {
+    --bg: #F3F6FA;
+    --card: #FFFFFF;
+    --soft: #E8EEF6;
+    --line: rgba(15, 27, 45, 0.09);
+    --ink: #0F1B2D;
+    --muted: #51627A;
+    --accent: #175CD3;
+    --accent-deep: #0E3F99;
+    --on-accent: #FFFFFF;
+    --danger: #C6283D;
+    --danger-soft: #F9EAEC;
+    --safe: #0F7A52;
+    --safe-soft: #E7F2EE;
+    --ic-blue: #175CD3;   --ic-blue-bg: #E6EEF9;
+    --ic-amber: #A35005;  --ic-amber-bg: #F5ECE4;
+    --ic-teal: #0A7079;   --ic-teal-bg: #E4EFF0;
+    --ic-purple: #6D4EC9; --ic-purple-bg: #EFECF9;
+    --ic-slate: #3B5170;  --ic-slate-bg: #E8EEF6;
+    --hero-bg: linear-gradient(140deg, #175CD3 0%, #114BB8 55%, #0E3F99 100%);
+    --hero-border: rgba(255, 255, 255, 0.18);
+    --hero-free: rgba(255, 255, 255, 0.26);
+    --glass-card: linear-gradient(145deg, #EAF1FC 0%, #F8FBFF 100%);
+    --glass-border: rgba(23, 92, 211, 0.14);
+    --old-bg: #F6F8FC;
+    --old-card: #FFFFFF;
+    --old-soft: #EAF0F8;
+    --old-ink: #131E35;
+    --old-muted: #5E6C85;
+    --old-accent: #1462EE;
+    --old-red: #DD354B;
+    --old-red-soft: #FBE9EB;
+    --old-green: #138251;
+    --old-green-soft: #E5F1EC;
+    --old-hero: linear-gradient(135deg, #1956EB 0%, #1755E6 55%, #2468F2 100%);
+    --shadow: 0 8px 24px rgba(15, 32, 66, 0.06);
+  }
+
+  html.dark {
+    --bg: #0B1018;
+    --card: #141D2B;
+    --soft: #1D2A3D;
+    --line: rgba(148, 188, 255, 0.13);
+    --ink: #F2F6FC;
+    --muted: #9BB0C9;
+    --accent: #6CA8FF;
+    --accent-deep: #1B3B70;
+    --on-accent: #071630;
+    --danger: #FF808A;
+    --danger-soft: #302936;
+    --safe: #52D69A;
+    --safe-soft: #1B3338;
+    --ic-blue: #6CA8FF;   --ic-blue-bg: #20314A;
+    --ic-amber: #F6AD55;  --ic-amber-bg: #343131;
+    --ic-teal: #4FD4D0;   --ic-teal-bg: #1C3742;
+    --ic-purple: #BA99FF; --ic-purple-bg: #2B2E49;
+    --ic-slate: #A7C0DE;  --ic-slate-bg: #1D2A3D;
+    --hero-bg: linear-gradient(140deg, #13294F 0%, #173464 55%, #1B3B70 100%);
+    --hero-border: rgba(140, 192, 255, 0.24);
+    --hero-free: rgba(180, 215, 255, 0.22);
+    --glass-card: linear-gradient(145deg, #132136 0%, #172842 100%);
+    --glass-border: rgba(108, 168, 255, 0.22);
+    --old-bg: #101216;
+    --old-card: #1D2026;
+    --old-soft: #292D32;
+    --old-ink: #FAFAFA;
+    --old-muted: #ADB3BA;
+    --old-accent: #79AEFF;
+    --old-red: #FF8179;
+    --old-red-soft: #362B2F;
+    --old-green: #83DAAA;
+    --old-green-soft: #23322F;
+    --old-hero: linear-gradient(135deg, #1956EB 0%, #1755E6 55%, #2468F2 100%);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    transition: background .2s ease, color .2s ease;
+    padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar h1 { margin: 0; font-size: 16px; font-weight: 750; letter-spacing: -0.02em; }
+  .topbar small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .mode-btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--accent);
+    height: 36px; padding: 0 13px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0;
+    box-shadow: var(--shadow);
+  }
+
+  .wrap { max-width: 920px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 22px; }
+
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .sec-head h2 { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -0.02em; }
+  .sec-head span { font-size: 12px; color: var(--muted); }
+
+  .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 14px;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+  }
+  .panel.old-panel { background: var(--old-bg); border-color: var(--line); }
+  .badge-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .pill.old { background: var(--danger-soft); color: var(--danger); }
+  .pill.new { background: var(--safe-soft); color: var(--safe); }
+  .note { font-size: 12.5px; color: var(--muted); margin: 0; }
+
+  /* Hero Cards */
+  .hero {
+    border-radius: 22px; padding: 18px; color: #FFFFFF; position: relative; overflow: hidden;
+  }
+  .hero.old-hero { background: var(--old-hero); }
+  .hero.new-hero {
+    background: var(--hero-bg);
+    border: 1px solid var(--hero-border);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 14px 30px rgba(10, 34, 82, 0.22);
+  }
+  .hero.new-hero::before {
+    content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(111, 226, 255, 0.22) 0%, transparent 68%);
+    pointer-events: none;
+  }
+  .hero-top { display: flex; justify-content: space-between; font-size: 12.5px; opacity: 0.9; font-weight: 560; }
+  .hero-mid { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 14px; gap: 10px; }
+  .hero-num { font-size: 40px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .hero-num small { font-size: 18px; font-weight: 700; margin-left: 3px; opacity: 0.92; }
+  .hero-cta {
+    background: #FFFFFF; color: #1248B3; border: none; height: 42px; padding: 0 16px; border-radius: 999px;
+    font-size: 14px; font-weight: 720; display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: 0 4px 12px rgba(5, 22, 61, 0.2);
+  }
+  html.dark .hero.new-hero .hero-cta { background: rgba(255,255,255,0.95); color: #0B2554; }
+  .track { display: flex; gap: 3px; height: 8px; margin-bottom: 10px; }
+  .track i { display: block; height: 100%; border-radius: 99px; }
+  .hero-foot { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.9; font-variant-numeric: tabular-nums; }
+
+  /* Tab Bar Comparison */
+  .tabbar-mock {
+    display: grid; grid-template-columns: repeat(4, 1fr); padding: 7px 10px; border-radius: 20px;
+    border: 1px solid var(--line);
+  }
+  .tabbar-mock.old-tb { background: var(--old-card); }
+  .tabbar-mock.new-tb { background: var(--card); }
+  .tb-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    height: 52px; font-size: 11.5px; font-weight: 600; color: var(--muted); position: relative; border-radius: 26px;
+  }
+  .old-tb .tb-item.on { background: var(--old-soft); color: var(--old-accent); font-weight: 720; }
+  .new-tb .tb-item.on { color: var(--accent); font-weight: 740; }
+  .new-tb .tb-item.on::after {
+    content: ""; position: absolute; bottom: 2px; width: 16px; height: 2.5px; border-radius: 99px;
+    background: var(--accent);
+  }
+
+  /* Icon Disambiguation */
+  .icon-table { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .ic-card {
+    background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .ic-pair { display: flex; align-items: center; gap: 10px; }
+  .ic-box {
+    width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; flex-shrink: 0;
+  }
+  .ic-box.old { background: var(--old-card); color: var(--old-muted); border: 1px dashed var(--line); opacity: 0.78; }
+  .ic-box.new { background: var(--card); color: var(--accent); border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(15,32,66,0.06); }
+  .ic-name { font-size: 13.5px; font-weight: 720; }
+  .ic-desc { font-size: 11.5px; color: var(--muted); }
+
+  /* 5 Shortcuts Dark-mode Comparison */
+  .short-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; text-align: center; }
+  .short-it { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+  .short-ic { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; }
+  .cr-tag { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+  .cr-ok { background: var(--safe-soft); color: var(--safe); }
+  .cr-low { background: var(--danger-soft); color: var(--danger); }
+
+  /* Color Swatches */
+  .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+  .swatch {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .sw-color {
+    height: 54px; padding: 8px 10px; display: flex; align-items: flex-end; justify-content: space-between;
+    font-size: 11px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, monospace;
+  }
+  .sw-meta { padding: 9px 10px; }
+  .sw-meta b { display: block; font-size: 12.5px; }
+  .sw-meta small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Action Bar & My Card */
+  .act-row { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 8px; }
+  .act-btn {
+    height: 46px; border-radius: 15px; font-size: 14px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: none;
+  }
+  .glass-my {
+    background: var(--glass-card); border: 1px solid var(--glass-border); border-radius: 20px; padding: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .my-metrics { display: flex; gap: 16px; margin-top: 8px; }
+  .my-metrics b { display: block; font-size: 20px; color: var(--accent); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .my-metrics span { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>海洋高定规范 · 晴日海盐 / 深海夜汐</h1>
+      <small>基于原版「海盐 v4」升级 · 全量 27 组配色通过 WCAG AA/AAA</small>
+    </div>
+    <button id="themeBtn" class="mode-btn" onclick="toggleMode()">
+      <span id="themeIcon">☾</span><span id="themeLabel">切深色对比</span>
+    </button>
+  </header>
+
+  <main class="wrap">
+    <!-- 1. Hero Card Comparison -->
+    <section>
+      <div class="sec-head">
+        <h2>1. 清理主卡对比（深色模式差异最明显）</h2>
+        <span>降电光饱和 + 深海舷窗玻璃 + 修复剩余空间条隐身</span>
+      </div>
+      <div class="compare-grid">
+        <div class="panel old-panel">
+          <div class="badge-row">
+            <span class="pill old">原版海盐 v4</span>
+            <span class="note">深色下仍贴亮电光蓝；末段深蓝隐身</span>
+          </div>
+          <div class="hero old-hero">
+            <div class="hero-top"><span>预计可清理 ⓘ</span><span>⌖ 按目标腾空间</span></div>
+            <div class="hero-mid">
+              <div class="hero-num">638<small>MB</small></div>
+              <button class="hero-cta">核对建议 [ ]</button>
+            </div>
+            <div class="track">
+              <i style="width:54%;background:#70f5dc"></i>
+              <i style="width:20%;background:#c9eaff"></i>
+              <i style="width:16%;background:#ffce89"></i>
+              <i style="width:10%;background:#17439e"></i>
+            </div>
+            <div class="hero-foot"><span>可用 17.97 GB / 250 GB</span><span>已使用 93% ›</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="badge-row">
+            <span class="pill new">海洋高定优化版</span>
+            <span class="note">浅色蔚海沉稳，深色转深海渊蓝；核对图标改清单</span>
+          </div>
+          <div class="hero new-hero">
+            <div class="hero-top"><span>预计可清理 ⓘ</span><span>按目标腾空间 ›</span></div>
+            <div class="hero-mid">
+              <div class="hero-num">638<small>MB</small></div>
+              <button class="hero-cta">
+                核对建议
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </button>
+            </div>
+            <div class="track">
+              <i style="width:54%;background:#69F0D6"></i>
+              <i style="width:20%;background:#B8DCFF"></i>
+              <i style="width:16%;background:#FBC678"></i>
+              <i style="width:10%;background:var(--hero-free)"></i>
+            </div>
+            <div class="hero-foot"><span>可用 17.97 GB / 250 GB</span><span>已使用 93% ›</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Bottom TabBar + Icon Family -->
+    <section>
+      <div class="sec-head">
+        <h2>2. 底栏 4 Tab 图标重构（海洋双色调 Ocean Duotone）</h2>
+        <span>淘汰 28×28 五指手掌与臃肿大胶囊 · 统一 24×24 几何语言</span>
+      </div>
+      <div class="compare-grid">
+        <div class="panel old-panel">
+          <div class="badge-row"><span class="pill old">原版海盐底栏</span><span class="note">选片手掌过密突兀，50px 胶囊显厚重</span></div>
+          <div class="tabbar-mock old-tb">
+            <div class="tb-item">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+              <span>清理</span>
+            </div>
+            <div class="tb-item on">
+              <svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.8Q14 1.9 25 5.8M6.1 1.9 2.7 5.8l4.4 2.1m14.8-6 3.4 3.9-4.4 2.1"/><path d="M10.5 17.7V9a1.86 1.86 0 0 1 3.72 0v5.1-1a1.78 1.78 0 0 1 3.56 0v1.6-.5a1.74 1.74 0 0 1 3.48 0v1.6a1.68 1.68 0 0 1 3.36.15v2.65c0 2.8-1.42 5.38-3.44 7.14h-9.1L4.5 18.2c-1.85-1.85.53-4.04 2.35-2.93l3.65 2.43Z"/></svg>
+              <span>选片</span>
+            </div>
+            <div class="tb-item">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              <span>压缩</span>
+            </div>
+            <div class="tb-item">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+              <span>我的</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="badge-row"><span class="pill new">海洋高定双色调底栏（可点切换选中态）</span><span class="note">双叠照片卡 + 18% 柔光内填 + 16px 底微杠</span></div>
+          <div id="newTabbar" class="tabbar-mock new-tb">
+            <div class="tb-item" onclick="setTab(0)">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <path class="duo" d="M11 3.2 13 8.8 18.6 10.8 13 12.8 11 18.4 9 12.8 3.4 10.8 9 8.8Z"/>
+                <path d="M18.5 3.5v3M17 5h3"/>
+              </svg>
+              <span>清理</span>
+            </div>
+            <div class="tb-item on" onclick="setTab(1)">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7.5 6.5V5.3A2.3 2.3 0 0 1 9.8 3h8.4a2.3 2.3 0 0 1 2.3 2.3v9.4a2.3 2.3 0 0 1-2.3 2.3H17"/>
+                <rect class="duo" x="3.5" y="6.5" width="13.5" height="14.5" rx="3"/>
+                <path d="M6.8 17.5 10 14l2.2 2.2 1.8-1.8 2.2 2.5"/>
+                <circle cx="8.2" cy="10.8" r="1.1" fill="currentColor" stroke="none"/>
+              </svg>
+              <span>选片</span>
+            </div>
+            <div class="tb-item" onclick="setTab(2)">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <rect class="duo" x="6" y="6" width="12" height="12" rx="3" stroke-opacity="0.35"/>
+                <polyline points="4 14 9.5 14 9.5 19.5"/><line x1="3.5" y1="20.5" x2="9.5" y2="14.5"/>
+                <polyline points="20 10 14.5 10 14.5 4.5"/><line x1="20.5" y1="3.5" x2="14.5" y2="9.5"/>
+              </svg>
+              <span>压缩</span>
+            </div>
+            <div class="tb-item" onclick="setTab(3)">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <circle class="duo" cx="12" cy="8" r="3.8"/>
+                <path class="duo" d="M4.8 19.8c0-3.5 3.2-5.5 7.2-5.5s7.2 2 7.2 5.5a1 1 0 0 1-1 1H5.8a1 1 0 0 1-1-1Z"/>
+              </svg>
+              <span>我的</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 5 Corner-Bracket Icon Disambiguation -->
+    <section>
+      <div class="sec-head">
+        <h2>3. 拆解 5 个「四角取景框 [ ]」语义撞车</h2>
+        <span>灰框为原版（全撞车）→ 蓝框为新专属图标</span>
+      </div>
+      <div class="icon-table">
+        <div class="ic-card">
+          <div class="ic-pair">
+            <div class="ic-box old"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/></svg></div>
+            <span style="color:var(--muted)">→</span>
+            <div class="ic-box new"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 7 2 2 4-4"/><path d="m4 17 2 2 4-4"/><line x1="13" y1="7" x2="20" y2="7"/><line x1="13" y1="12" x2="20" y2="12"/><line x1="13" y1="17" x2="20" y2="17"/></svg></div>
+          </div>
+          <div class="ic-name">核对建议</div>
+          <div class="ic-desc">改用清单勾选 / 右箭头，不再像扫一扫</div>
+        </div>
+
+        <div class="ic-card">
+          <div class="ic-pair">
+            <div class="ic-box old"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/></svg></div>
+            <span style="color:var(--muted)">→</span>
+            <div class="ic-box new"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.8" width="12" height="18.4" rx="2.8" fill="currentColor" fill-opacity="0.12"/><line x1="10.2" y1="5.8" x2="13.8" y2="5.8"/></svg></div>
+          </div>
+          <div class="ic-name">屏幕截图</div>
+          <div class="ic-desc">极简灵动岛手机框，一眼直达</div>
+        </div>
+
+        <div class="ic-card">
+          <div class="ic-pair">
+            <div class="ic-box old"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 10h6M9 14h4"/></svg></div>
+            <span style="color:var(--muted)">→</span>
+            <div class="ic-box new"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5V4.8A2 2 0 0 1 11 2.8h6a2 2 0 0 1 2 2v11.4a2 2 0 0 1-2 2h-1.2"/><rect x="5" y="6.2" width="10.5" height="15" rx="2.3" fill="currentColor" fill-opacity="0.12"/><line x1="8" y1="11" x2="12.5" y2="11"/><line x1="8" y1="14.5" x2="11.5" y2="14.5"/></svg></div>
+          </div>
+          <div class="ic-name">相似截图</div>
+          <div class="ic-desc">叠层双票据框，明确成组对比</div>
+        </div>
+
+        <div class="ic-card">
+          <div class="ic-pair">
+            <div class="ic-box old"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="2.2"/></svg></div>
+            <span style="color:var(--muted)">→</span>
+            <div class="ic-box new"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><circle cx="10" cy="12" r="5.5" fill="currentColor" fill-opacity="0.14"/><circle cx="14.5" cy="12" r="5.5" stroke-dasharray="2.4 2.6" stroke-opacity="0.72"/></svg></div>
+          </div>
+          <div class="ic-name">疑似模糊</div>
+          <div class="ic-desc">虚实重影双圆，直觉传达失焦</div>
+        </div>
+
+        <div class="ic-card">
+          <div class="ic-pair">
+            <div class="ic-box old"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="11.5" cy="11.5" r="2.5"/></svg></div>
+            <span style="color:var(--muted)">→</span>
+            <div class="ic-box new"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="11.5" cy="11.5" r="3" fill="currentColor" fill-opacity="0.14"/><path d="m14 14 2.5 2.5"/></svg></div>
+          </div>
+          <div class="ic-name">按画面查找</div>
+          <div class="ic-desc">唯一保留四角取景框，专指视觉搜图</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Dark-Mode Colored Icon Elevation -->
+    <section>
+      <div class="sec-head">
+        <h2>4. 选片 5 捷径彩色图标 · 深色明度抬升对比</h2>
+        <span>点右上角切深色，立刻看出原版发闷 vs 新版通透</span>
+      </div>
+      <div class="compare-grid">
+        <div class="panel old-panel">
+          <div class="badge-row"><span class="pill old">原版硬写浅色 Hex</span><span class="note">深色下贴线 3.06:1–3.46:1，发灰沉底</span></div>
+          <div class="short-row">
+            <div class="short-it"><div class="short-ic" style="background:color-mix(in srgb,var(--old-accent) 14%,var(--old-card));color:var(--old-accent)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg></div><span>随机</span><span class="cr-tag cr-ok">主色</span></div>
+            <div class="short-it"><div class="short-ic" style="background:color-mix(in srgb,#c97512 14%,var(--old-card));color:#c97512"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></div><span>最近</span><span class="cr-tag cr-low">深 3.9:1</span></div>
+            <div class="short-it"><div class="short-ic" style="background:color-mix(in srgb,#098566 14%,var(--old-card));color:#098566"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="3" width="12" height="18" rx="2.5"/></svg></div><span>截图</span><span class="cr-tag cr-low">深 3.06</span></div>
+            <div class="short-it"><div class="short-ic" style="background:color-mix(in srgb,#9763ec 14%,var(--old-card));color:#9763ec"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="6" width="13.5" height="12" rx="2.5"/><path d="m16 10.5 5.5-3v9l-5.5-3Z"/></svg></div><span>视频</span><span class="cr-tag cr-low">深 3.46</span></div>
+            <div class="short-it"><div class="short-ic" style="background:color-mix(in srgb,#3971e7 14%,var(--old-card));color:#3971e7"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></div><span>全部</span><span class="cr-tag cr-low">深 3.12</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="badge-row"><span class="pill new">海洋双模抬升 Token</span><span class="note">浅色全部 ≥ 4.86:1 · 深色全部 ≥ 5.70:1</span></div>
+          <div class="short-row">
+            <div class="short-it"><div class="short-ic" style="background:var(--ic-blue-bg);color:var(--ic-blue)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg></div><span>随机</span><span class="cr-tag cr-ok">5.7:1</span></div>
+            <div class="short-it"><div class="short-ic" style="background:var(--ic-amber-bg);color:var(--ic-amber)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.12"/><polyline points="12 7.5 12 12 15.2 13.8"/></svg></div><span>最近</span><span class="cr-tag cr-ok">6.8:1</span></div>
+            <div class="short-it"><div class="short-ic" style="background:var(--ic-teal-bg);color:var(--ic-teal)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round"><rect x="6" y="3" width="12" height="18" rx="2.8" fill="currentColor" fill-opacity="0.12"/><line x1="10" y1="6" x2="14" y2="6"/></svg></div><span>截图</span><span class="cr-tag cr-ok">7.0:1</span></div>
+            <div class="short-it"><div class="short-ic" style="background:var(--ic-purple-bg);color:var(--ic-purple)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13.5" height="12" rx="2.6" fill="currentColor" fill-opacity="0.12"/><path d="m16 10.5 5.5-3v9l-5.5-3Z"/></svg></div><span>视频</span><span class="cr-tag cr-ok">5.7:1</span></div>
+            <div class="short-it"><div class="short-ic" style="background:var(--ic-slate-bg);color:var(--ic-slate)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></div><span>全部</span><span class="cr-tag cr-ok">7.9:1</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Action Hierarchy & My Page Glass Card -->
+    <section>
+      <div class="sec-head">
+        <h2>5. 关键组件去工具感：逐张整理按钮层级 & 「我的」海雾玻璃卡</h2>
+        <span>主次分明防误删 · 去掉多余高饱和蓝广告横幅</span>
+      </div>
+      <div class="compare-grid">
+        <div class="panel">
+          <div class="badge-row"><span class="pill new">逐张整理底部三按钮（主次明确）</span><span class="note">实心海洋蓝强化安全“保留”</span></div>
+          <div class="act-row">
+            <button class="act-btn" style="background:var(--danger-soft);color:var(--danger)">待删除</button>
+            <button class="act-btn" style="background:var(--soft);color:var(--ink)">加入相簿</button>
+            <button class="act-btn" style="background:var(--accent);color:var(--on-accent)">✓ 保留</button>
+          </div>
+          <p class="note">浅色：红字 #C6283D/浅红 4.77:1，白字/主蓝 5.99:1；深色：夜红 5.82:1，深海字/浅浪蓝 7.44:1。</p>
+        </div>
+
+        <div class="panel">
+          <div class="badge-row"><span class="pill new">「我的」首屏海雾玻璃成果卡</span><span class="note">取代原版高饱和大蓝广告卡</span></div>
+          <div class="glass-my">
+            <div>
+              <div style="font-size:15px;font-weight:750;">本机整理成果</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">全程本机离线 · 绝不上传原图</div>
+              <div class="my-metrics">
+                <div><b>1.84 GB</b><span>累计释放</span></div>
+                <div><b>4 个月</b><span>已告一段落</span></div>
+                <div><b>Pro</b><span>买断已解锁</span></div>
+              </div>
+            </div>
+            <div class="ic-box new" style="width:46px;height:46px;border-radius:16px">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.2 13 8.8 18.6 10.8 13 12.8 11 18.4 9 12.8 3.4 10.8 9 8.8Z" fill="currentColor" fill-opacity="0.18"/><path d="M18.5 3.5v3M17 5h3"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Full Swatch Board -->
+    <section>
+      <div class="sec-head">
+        <h2>6. 完整核心色卡（随右上角浅色 / 深色实时切换）</h2>
+        <span>直接对应 SwiftUI Assets Color Set</span>
+      </div>
+      <div id="swatches" class="swatch-grid"></div>
+    </section>
+  </main>
+
+<script>
+  const SWATCHES = [
+    { name: 'Ocean.bg', desc: '页面主底色', l: '#F3F6FA', d: '#0B1018', textL: '#0F1B2D', textD: '#F2F6FC', cr: '主字 15.9 / 17.6' },
+    { name: 'Ocean.card', desc: '卡片与列表底', l: '#FFFFFF', d: '#141D2B', textL: '#0F1B2D', textD: '#F2F6FC', cr: '主字 17.1 / 15.6' },
+    { name: 'Ocean.soft', desc: '柔底胶囊 / 搜索框', l: '#E8EEF6', d: '#1D2A3D', textL: '#0F1B2D', textD: '#F2F6FC', cr: '主蓝 5.1 / 6.0' },
+    { name: 'Ocean.accent', desc: '蔚海主蓝 / 浅浪蓝', l: '#175CD3', d: '#6CA8FF', textL: '#FFFFFF', textD: '#071630', cr: '按钮 6.0 / 7.4' },
+    { name: 'Ocean.ink', desc: '主标题 / 大数字', l: '#0F1B2D', d: '#F2F6FC', textL: '#FFFFFF', textD: '#0B1018', cr: 'AAA 级对比' },
+    { name: 'Ocean.muted', desc: '次要说明 / 未选中', l: '#51627A', d: '#9BB0C9', textL: '#FFFFFF', textD: '#0B1018', cr: '卡片 6.2 / 7.6' },
+    { name: 'Ocean.danger', desc: '珊瑚警示红 / 夜红', l: '#C6283D', d: '#FF808A', textL: '#FFFFFF', textD: '#0B1018', cr: '柔底 4.8 / 5.8' },
+    { name: 'Ocean.safe', desc: '海藻安心绿 / 海萤绿', l: '#0F7A52', d: '#52D69A', textL: '#FFFFFF', textD: '#0B1018', cr: '柔底 4.7 / 7.3' },
+    { name: 'Ocean.iconAmber', desc: '捷径：最近 / 提醒', l: '#A35005', d: '#F6AD55', textL: '#FFFFFF', textD: '#0B1018', cr: '柔底 4.9 / 6.8' },
+    { name: 'Ocean.iconTeal', desc: '捷径：截图 / 模糊', l: '#0A7079', d: '#4FD4D0', textL: '#FFFFFF', textD: '#0B1018', cr: '柔底 5.0 / 7.0' },
+    { name: 'Ocean.iconPurple', desc: '捷径：视频 / 实况', l: '#6D4EC9', d: '#BA99FF', textL: '#FFFFFF', textD: '#0B1018', cr: '柔底 5.0 / 5.7' },
+    { name: 'Ocean.heroDark', desc: '深色清理主卡暗端', l: '#0E3F99', d: '#13294F', textL: '#FFFFFF', textD: '#FFFFFF', cr: '白字 9.6 / 14.4' }
+  ];
+
+  function renderSwatches() {
+    const dark = document.documentElement.classList.contains('dark');
+    document.getElementById('swatches').innerHTML = SWATCHES.map(s => {
+      const bg = dark ? s.d : s.l;
+      const fg = dark ? s.textD : s.textL;
+      return `
+        <div class="swatch">
+          <div class="sw-color" style="background:${bg};color:${fg}">
+            <span>${bg}</span><span>${s.cr}</span>
+          </div>
+          <div class="sw-meta">
+            <b>${s.name}</b>
+            <small>${s.desc}</small>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function applyDuotone() {
+    const dark = document.documentElement.classList.contains('dark');
+    document.querySelectorAll('#newTabbar .tb-item').forEach(el => {
+      const on = el.classList.contains('on');
+      el.querySelectorAll('.duo').forEach(p => {
+        p.setAttribute('fill', on ? 'currentColor' : 'none');
+        p.setAttribute('fill-opacity', on ? (dark ? '0.24' : '0.18') : '0');
+      });
+      el.querySelectorAll('svg').forEach(svg => {
+        svg.setAttribute('stroke-width', on ? '2.05' : '1.75');
+      });
+    });
+  }
+
+  function setTab(idx) {
+    document.querySelectorAll('#newTabbar .tb-item').forEach((el, i) => el.classList.toggle('on', i === idx));
+    applyDuotone();
+  }
+
+  function toggleMode() {
+    const dark = document.documentElement.classList.toggle('dark');
+    document.getElementById('themeIcon').textContent = dark ? '☀' : '☾';
+    document.getElementById('themeLabel').textContent = dark ? '切浅色对比' : '切深色对比';
+    renderSwatches();
+    applyDuotone();
+  }
+
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    toggleMode();
+  } else {
+    renderSwatches();
+    applyDuotone();
+  }
+</script>
+</body>
+</html>
