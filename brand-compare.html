@@ -3,46 +3,25 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>App 命名与图标方案对比 · Nano Banana vs Gemini 原生矢量</title>
+<title>v2 重塑 · 5 款差异化图标 + 朗朗上口中英文命名</title>
 <style>
   :root {
-    --bg: #F3F6FA;
-    --card: #FFFFFF;
-    --soft: #E8EEF6;
-    --line: rgba(15, 27, 45, 0.09);
-    --ink: #0F1B2D;
-    --muted: #51627A;
-    --accent: #175CD3;
-    --on-accent: #FFFFFF;
-    --safe: #0F7A52;
-    --safe-soft: #E7F2EE;
-    --amber: #A35005;
-    --amber-soft: #F5ECE4;
-    --purple: #6D4EC9;
-    --purple-soft: #EFECF9;
+    --bg: #F3F6FA; --card: #FFFFFF; --soft: #E8EEF6; --line: rgba(15, 27, 45, 0.09);
+    --ink: #0F1B2D; --muted: #51627A; --accent: #175CD3; --on-accent: #FFFFFF;
+    --safe: #0F7A52; --safe-soft: #E7F2EE; --amber: #A35005; --amber-soft: #F5ECE4;
+    --purple: #6D4EC9; --purple-soft: #EFECF9;
     --shadow: 0 8px 24px rgba(15, 32, 66, 0.07);
   }
   html.dark {
-    --bg: #0B1018;
-    --card: #141D2B;
-    --soft: #1D2A3D;
-    --line: rgba(148, 188, 255, 0.14);
-    --ink: #F2F6FC;
-    --muted: #9BB0C9;
-    --accent: #6CA8FF;
-    --on-accent: #071630;
-    --safe: #52D69A;
-    --safe-soft: #1B3338;
-    --amber: #F6AD55;
-    --amber-soft: #343131;
-    --purple: #BA99FF;
-    --purple-soft: #2B2E49;
+    --bg: #0B1018; --card: #141D2B; --soft: #1D2A3D; --line: rgba(148, 188, 255, 0.14);
+    --ink: #F2F6FC; --muted: #9BB0C9; --accent: #6CA8FF; --on-accent: #071630;
+    --safe: #52D69A; --safe-soft: #1B3338; --amber: #F6AD55; --amber-soft: #343131;
+    --purple: #BA99FF; --purple-soft: #2B2E49;
     --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", sans-serif;
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", sans-serif;
     background: var(--bg); color: var(--ink); line-height: 1.5;
     padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px));
     transition: background .2s ease, color .2s ease;
@@ -66,24 +45,12 @@
   .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
   .sec-head h2 { margin: 0; font-size: 17px; font-weight: 760; letter-spacing: -0.02em; }
   .sec-head span { font-size: 12px; color: var(--muted); }
-
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px;
-    box-shadow: var(--shadow);
-  }
-
-  /* iOS Squircle Mask */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); }
   .sq {
-    border-radius: 22.5%;
-    overflow: hidden;
-    display: block;
-    box-shadow: 0 4px 14px rgba(10, 26, 56, 0.16), inset 0 0 0 0.5px rgba(255,255,255,0.28);
-    flex-shrink: 0;
-    background: var(--soft);
+    border-radius: 22.5%; overflow: hidden; display: block; flex-shrink: 0; background: var(--soft);
+    box-shadow: 0 4px 14px rgba(10, 26, 56, 0.18), inset 0 0 0 0.5px rgba(255,255,255,0.28);
   }
   .sq img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-  /* Controls */
   .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
   .chip {
     border: 1px solid var(--line); background: var(--soft); color: var(--muted);
@@ -91,30 +58,26 @@
   }
   .chip.on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
 
-  /* Live iPhone Home Screen Mock */
   .homescreen {
     border-radius: 26px; padding: 20px 14px 18px;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px;
     transition: background .25s ease;
   }
+  @media (min-width: 600px) { .homescreen { grid-template-columns: repeat(6, 1fr); } }
   .hs-light { background: linear-gradient(155deg, #DCEBFF 0%, #EEF6FF 48%, #D6F4F0 100%); color: #0F1B2D; }
   .hs-dark { background: linear-gradient(155deg, #071326 0%, #0E2346 52%, #0A1A2F 100%); color: #F5F8FD; }
   .hs-ocean { background: linear-gradient(160deg, #16489A 0%, #2478D6 45%, #47B7D9 100%); color: #FFFFFF; }
   .hs-app { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-  .hs-app .sq { width: 60px; height: 60px; }
-  .hs-app span { font-size: 11.5px; font-weight: 600; max-width: 74px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,0.16); }
+  .hs-app .sq { width: 62px; height: 62px; }
+  .hs-app span { font-size: 12px; font-weight: 620; max-width: 82px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,0.16); }
   .hs-light .hs-app span { text-shadow: none; }
   .hs-tag { font-size: 10px; opacity: 0.78; margin-top: -4px; }
 
-  /* App Store Shelf Simulator (Category 05 Top Earners Row) */
   .shelf-row {
     display: flex; align-items: center; gap: 12px; padding: 11px 12px;
     border-radius: 16px; border: 1px solid var(--line); background: var(--soft); margin-bottom: 8px;
   }
-  .shelf-row.ours {
-    background: color-mix(in srgb, var(--accent) 9%, var(--card));
-    border-color: var(--accent);
-  }
+  .shelf-row.ours { background: color-mix(in srgb, var(--accent) 9%, var(--card)); border-color: var(--accent); }
   .shelf-meta { flex: 1; min-width: 0; }
   .shelf-meta b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .shelf-meta small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -123,15 +86,12 @@
     padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 750; flex-shrink: 0;
   }
   .shelf-row.ours .get-btn { background: var(--accent); color: var(--on-accent); border-color: transparent; }
-
-  /* Competitor mock icons representing Row 05 blue sea */
   .comp-ic {
     width: 48px; height: 48px; border-radius: 22.5%; flex-shrink: 0;
     display: grid; place-items: center; color: #FFFFFF; font-weight: 800; font-size: 16px;
     box-shadow: 0 3px 8px rgba(0,0,0,0.14);
   }
 
-  /* Icon Comparison Cards */
   .ic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
   .ic-card {
     background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px;
@@ -141,41 +101,35 @@
   .ic-top { display: flex; align-items: center; gap: 14px; }
   .ic-sizes { display: flex; align-items: flex-end; gap: 10px; }
   .tag { display: inline-flex; font-size: 11px; font-weight: 720; padding: 2px 8px; border-radius: 999px; }
-  .tag.nb { background: var(--purple-soft); color: var(--purple); }
-  .tag.gm { background: var(--safe-soft); color: var(--safe); }
+  .tag.a { background: var(--purple-soft); color: var(--purple); }
+  .tag.b { background: var(--safe-soft); color: var(--safe); }
   .tag.old { background: var(--amber-soft); color: var(--amber); }
   .tag.star { background: var(--accent); color: var(--on-accent); }
   .ic-desc { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.55; }
 
-  /* Naming Table */
   .name-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-  .name-card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px;
-    display: flex; flex-direction: column; gap: 6px;
-  }
+  .name-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
   .name-card.top { border: 1.5px solid var(--accent); }
   .name-big { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .name-big span { font-size: 14px; color: var(--accent); font-weight: 700; }
-  .aso-box {
-    background: var(--soft); border-radius: 12px; padding: 8px 10px; font-size: 12px; line-height: 1.55;
-  }
+  .aso-box { background: var(--soft); border-radius: 12px; padding: 8px 10px; font-size: 12px; line-height: 1.55; }
 </style>
 </head>
 <body>
   <header class="topbar">
     <div>
-      <h1>App 图标与命名方案对比</h1>
-      <small>Nano Banana 光学玻璃 vs Gemini 原生矢量 · 针对品类 05 货架实战</small>
+      <h1>品牌重塑 v2 · 5 款高辨识图标 + 新中英命名</h1>
+      <small>零“蓝框+四角星”套路 · 零抽象几何糊弄 · 全部引入冷暖高定撞色</small>
     </div>
     <button class="btn-pill" onclick="toggleDark()"><span id="mI">☾</span><span id="mT">深色</span></button>
   </header>
 
   <main class="wrap">
-    <!-- 1. Interactive iPhone Home Screen Test -->
+    <!-- 1. Home Screen 62px Live Test -->
     <section class="card">
       <div class="sec-head">
-        <h2>1. iPhone 桌面 60px 实寸模拟（点下方切换壁纸与 App 名称）</h2>
-        <span>直接检验 6 枚新方案 vs 现版橙色图标的桌面高级感</span>
+        <h2>1. iPhone 桌面 62px 实寸模拟（切换壁纸 &amp; 实时套用新名字）</h2>
+        <span>看哪一个在桌面一眼能懂功能、不单调、又显贵</span>
       </div>
       <div class="chip-row" id="wpChips">
         <button class="chip on" onclick="setWP('hs-light', this)">浅色海雾壁纸</button>
@@ -183,89 +137,87 @@
         <button class="chip" onclick="setWP('hs-ocean', this)">蔚蓝实景壁纸</button>
       </div>
       <div class="chip-row" id="nameChips">
-        <button class="chip on" onclick="setAppName('澄册', this)">中文：澄册</button>
-        <button class="chip" onclick="setAppName('海盐相册', this)">中文：海盐相册</button>
-        <button class="chip" onclick="setAppName('净册', this)">中文：净册</button>
-        <button class="chip" onclick="setAppName('Seabrim', this)">EN: Seabrim</button>
-        <button class="chip" onclick="setAppName('Salta', this)">EN: Salta</button>
-        <button class="chip" onclick="setAppName('WaveRoll', this)">EN: WaveRoll</button>
+        <button class="chip on" onclick="setAppName('清影', this)">中文：清影</button>
+        <button class="chip" onclick="setAppName('净选', this)">中文：净选</button>
+        <button class="chip" onclick="setAppName('蓝鲸相册', this)">中文：蓝鲸相册</button>
+        <button class="chip" onclick="setAppName('AirRoll', this)">EN: AirRoll</button>
+        <button class="chip" onclick="setAppName('KeepCut', this)">EN: KeepCut</button>
+        <button class="chip" onclick="setAppName('PureShot', this)">EN: PureShot</button>
+        <button class="chip" onclick="setAppName('BlueRoll', this)">EN: BlueRoll</button>
       </div>
-
       <div id="homescreen" class="homescreen hs-light"></div>
     </section>
 
-    <!-- 2. App Store Category 05 Shelf Battle -->
+    <!-- 2. Category 05 App Store Shelf Battle -->
     <section class="card">
       <div class="sec-head">
-        <h2>2. App Store 第 5 品类（Phone Storage Cleaners）货架突围模拟</h2>
-        <span>点选不同候选图标，看谁在满屏电光蓝竞品里最显贵、最想点</span>
+        <h2>2. 放进第 5 品类（Phone Storage Cleaners）蓝色红海货架实测</h2>
+        <span>点选 5 款新图标，看谁最跳出同质化电光蓝竞品</span>
       </div>
       <div class="chip-row" id="shelfChips"></div>
       <div id="shelfList"></div>
     </section>
 
-    <!-- 3. Head-to-Head Icon Breakdown (104px + 48px + 29px) -->
+    <!-- 3. Detailed 5-Concept Breakdown -->
     <section>
       <div class="sec-head">
-        <h2>3. Nano Banana vs Gemini 原生矢量 · 全尺寸（104px / 48px / 29px）细看</h2>
-        <span>29px 为 iOS Spotlight / 设置页极限小尺寸测试</span>
+        <h2>3. 5 款全新差异化方向细看（96px / 48px / 29px）</h2>
+        <span>彻底跳脱“抽象方块”与“普通蓝底山水+四角星”</span>
       </div>
       <div id="icGrid" class="ic-grid"></div>
     </section>
 
-    <!-- 4. Zero-Collision Bilingual Naming Matrix -->
+    <!-- 4. Brand New Naming Matrix -->
     <section>
       <div class="sec-head">
-        <h2>4. 已排雷重名的 4 套中英命名与 ASO 组合</h2>
-        <span>已排除已撞车的 轻册 / 汐留 / LightRoll / CleanDeck / CrispRoll 等</span>
+        <h2>4. 新一轮中英文命名（功能直觉 + 朗朗上口 + 高级感 · 已实时查重）</h2>
+        <span>淘汰文绉绉的“澄册/汐册”与不知所云的“Seabrim/Salta”</span>
       </div>
       <div class="name-grid">
         <div class="name-card top">
-          <div style="display:flex;gap:6px;"><span class="tag star">综合首选 #1</span><span class="tag gm">高定海洋 · 零撞车</span></div>
-          <div class="name-big">澄册 <span>Seabrim</span></div>
+          <div style="display:flex;gap:6px;"><span class="tag star">综合首选 #1</span><span class="tag b">Apple Air 级轻盈感</span></div>
+          <div class="name-big">清影 <span>AirRoll</span></div>
           <div class="aso-box">
-            <strong>CN 标题</strong>：澄册：相册清理与选片<br/>
-            <strong>CN 副标题</strong>：重复去重、滑动整理与视频压缩<br/>
-            <strong>EN Title</strong>：Seabrim: Photo Cleaner<br/>
-            <strong>EN Sub</strong>：Swipe Photos &amp; Free Storage
+            <strong>CN 标题</strong>：清影：相册清理与选片<br/>
+            <strong>CN 副标题</strong>：去重瘦身、滑动选片、大视频压缩<br/>
+            <strong>EN Title</strong>：AirRoll: Photo Cleaner<br/>
+            <strong>EN Sub</strong>：Clean Storage &amp; Swipe Photos
           </div>
-          <p class="ic-desc">「澄」=清澈见底、去浊留清；Seabrim（海岸清浅水际线）音节短脆，像 Calm/Planta 一样有精品独立大牌感，与 NB-2 海盐白底或 GM-1 绝配。</p>
+          <p class="ic-desc"><strong>清影</strong>＝清理影像（照片+视频），2 字脆亮、零生僻字、不土气；<strong>AirRoll</strong>＝Air（轻盈腾空间，如 MacBook Air）+ Camera Roll，母语者 0.5 秒秒懂且高级！</p>
+        </div>
+
+        <div class="name-card top">
+          <div style="display:flex;gap:6px;"><span class="tag a">玩法直击首选 #2</span><span class="tag b">功能双核精准匹配</span></div>
+          <div class="name-big">净选 <span>KeepCut</span></div>
+          <div class="aso-box">
+            <strong>CN 标题</strong>：净选：相册清理与滑动选片<br/>
+            <strong>CN 副标题</strong>：相似择优、去重腾空间、视频压缩<br/>
+            <strong>EN Title</strong>：KeepCut: Photo Cleaner &amp; Swipe<br/>
+            <strong>EN Sub</strong>：Keep Best Shots, Cut Clutter
+          </div>
+          <p class="ic-desc"><strong>净选</strong>直击「清理 + 选片」双核，带“精选/严选”的顺口韵律；<strong>KeepCut</strong>（留好片、切废片）2 音节超有节奏感，配 V2-B 滑片扇绝杀！</p>
         </div>
 
         <div class="name-card">
-          <div style="display:flex;gap:6px;"><span class="tag nb">最强海盐记忆点 #2</span><span class="tag gm">社媒口碑极强</span></div>
-          <div class="name-big">海盐相册 <span>Salta</span></div>
+          <div style="display:flex;gap:6px;"><span class="tag a">超级 IP 破圈 #3</span><span class="tag b">记忆度天花板</span></div>
+          <div class="name-big">蓝鲸相册 <span>BlueRoll</span></div>
           <div class="aso-box">
-            <strong>CN 标题</strong>：海盐相册：照片清理与整理<br/>
+            <strong>CN 标题</strong>：蓝鲸相册：清理与照片整理<br/>
             <strong>CN 副标题</strong>：本机去重、滑动选片与无损压缩<br/>
-            <strong>EN Title</strong>：Salta: Photo Storage Cleaner<br/>
-            <strong>EN Sub</strong>：Clean Roll, Swipe &amp; Compress
+            <strong>EN Title</strong>：BlueRoll: Photo Storage Cleaner<br/>
+            <strong>EN Sub</strong>：Swipe Photos, Compress &amp; Clean
           </div>
-          <p class="ic-desc">国内小红书/独立 App 辨识度拉满（类“黄油相机 / 潮汐”的画面感）；英文 Salta 仅 5 字母，直指 Sea Salt，短促好拼写。</p>
+          <p class="ic-desc">对标 Duolingo / 夸克 / 小宇宙的生物品牌记忆法！<strong>蓝鲸相册</strong>朗朗上口、配 V2-A 蓝鲸托片图标 0 撞脸；英文 <strong>BlueRoll</strong> 简洁顺口、自带海洋心智。</p>
         </div>
 
         <div class="name-card">
-          <div style="display:flex;gap:6px;"><span class="tag gm">工具转化直给派 #3</span></div>
-          <div class="name-big">净册 <span>WaveRoll</span></div>
+          <div style="display:flex;gap:6px;"><span class="tag b">摄影专业极简 #4</span></div>
+          <div class="name-big">清影 / 净选 <span>PureShot</span></div>
           <div class="aso-box">
-            <strong>CN 标题</strong>：净册：照片清理与相册瘦身<br/>
-            <strong>CN 副标题</strong>：相似择优、大视频压缩腾空间<br/>
-            <strong>EN Title</strong>：WaveRoll: Photo Cleaner<br/>
-            <strong>EN Sub</strong>：Clean Duplicates &amp; Compress
+            <strong>EN Title</strong>：PureShot: Photo Cleaner<br/>
+            <strong>EN Sub</strong>：Clean Duplicates &amp; Slim Videos
           </div>
-          <p class="ic-desc">功能心智最直接：净册=把相册清干净；WaveRoll（海浪冲刷胶卷）自带“海洋+Camera Roll”双关，转化率稳健。</p>
-        </div>
-
-        <div class="name-card">
-          <div style="display:flex;gap:6px;"><span class="tag old">温柔收拢派 #4</span></div>
-          <div class="name-big">汐册 / 收好相册 <span>CoveRoll</span></div>
-          <div class="aso-box">
-            <strong>CN 标题</strong>：汐册：滑动选片与相册清理<br/>
-            <strong>CN 副标题</strong>：按月整理、相簿归档与省空间<br/>
-            <strong>EN Title</strong>：CoveRoll: Photo Cleaner<br/>
-            <strong>EN Sub</strong>：Organize Albums &amp; Free Space
-          </div>
-          <p class="ic-desc">用 CoveRoll（宁静海湾胶卷）替换有“tummy tuck”歧义的 PhotoTuck，保留温柔归档调性，但英文搜索清理感略弱于前 3 套。</p>
+          <p class="ic-desc">像 Halide / Darkroom 一样的专业摄影工具调性，Pure（纯净去杂）+ Shot（每张照片/镜头），极其契合 V2-C 斜光净片镜或 V2-E 光学快门！</p>
         </div>
       </div>
     </section>
@@ -274,52 +226,46 @@
 <script>
   const ICONS = [
     {
-      id: 'nb2', engine: 'Nano Banana', engineCls: 'nb', star: '货架突围首选 #1',
-      title: 'NB-2 · 晴日海盐白底玻璃',
-      src: './brand-assets/nb2.jpg',
-      desc: '在榜单第 5 项 5 个蓝色竞品里，唯一采用珍珠海盐白底 + 3D 液态玻璃海蓝/海沫双叠片。像 Apple Photos / Things 3 一样自带“贵且可信”气场，40px 货架一眼跳出。'
+      id: 'v2c', tag: '功能叙事最强 #1', tagCls: 'star', lane: '对比净片',
+      title: 'V2-C · 斜光净片对比镜',
+      src: './brand-assets/v2c.jpg?v=2',
+      desc: '左上是灰暗重叠的冗余废片，一道海沫青流光刀斜扫而过，右下瞬间绽放清澈暖阳海景！不用扫把与垃圾桶，0.3 秒直白传达「去重清理 + 选片 + 压缩变清」，全商店零撞脸。'
     },
     {
-      id: 'gm1', engine: 'Gemini 原生矢量', engineCls: 'gm', star: '蓝底转化首选 #2',
-      title: 'GM-1 · 蔚海叠片星芒',
-      src: './brand-assets/gm1.jpg',
-      desc: '顺应品类 05 最高收入蓝底心智，用纯矢量无限缩放画出通透双叠相片卡 + 海岸抽象景 + 海沫星芒，比竞品“扫把/AI 字母”干净高阶一档，适合直接输出 SwiftUI / 矢量资产。'
+      id: 'v2b', tag: '动势色彩最抢眼 #2', tagCls: 'star', lane: '滑片选优',
+      title: 'V2-B · 动势滑片留精',
+      src: './brand-assets/v2b.jpg?v=2',
+      desc: '告别死板正方框！左侧半透废片随风滑出，右侧暖阳落日主片跃出画面 + 翡翠立体勾 ✓。用冷暖海洋落日撞色打破单调蓝，一眼看懂「左滑清理、右滑留精」。'
     },
     {
-      id: 'nb3', engine: 'Nano Banana', engineCls: 'nb', star: '深色极客旗舰 #3',
-      title: 'NB-3 · 深海夜汐棱镜',
-      src: './brand-assets/nb3.jpg',
-      desc: '对标榜单第 5 项第 4 名深色异军突起路线，升级为深海夜汐 + 三层折射光学玻璃叠片。暗黑桌面与摄影发烧友最爱，与你的「深海夜汐」暗黑模式浑然一体。'
+      id: 'v2a', tag: '超级符号零撞脸 #3', tagCls: 'star', lane: '海洋萌宠 IP',
+      title: 'V2-A · 蓝鲸托片 IP',
+      src: './brand-assets/v2a.jpg?v=2',
+      desc: '对标 Duolingo / Appkittie 级品牌记忆力！清透晴空底（在满屏蓝图标里巨跳眼）+ 微笑小蓝鲸背上稳稳托起暖阳精选照片，自带温度与海洋灵魂，过目不忘。'
     },
     {
-      id: 'gm4', engine: 'Gemini 原生矢量', engineCls: 'gm', star: '',
-      title: 'GM-4 · 潮汐轻拂相框',
-      src: './brand-assets/gm4.jpg',
-      desc: '极简粗白圆角相框 + 一抹海沫浪花拂净画面化作星芒。29px 极小尺寸下轮廓辨识度最高，零细节糊成一团的风险。'
+      id: 'v2d', tag: '极简物理工艺', tagCls: 'b', lane: '翻角留白',
+      title: 'V2-D · 折角留白相册',
+      src: './brand-assets/v2d.jpg?v=2',
+      desc: '温暖海湾夕阳相片右下角优雅掀起物理折角，露出底下洁净留白空间与绿色勾选 ✓。类似 Things 3 / Bear 的高级设计品味，最配「AirRoll / 清影」。'
     },
     {
-      id: 'gm2', engine: 'Gemini 原生矢量', engineCls: 'gm', star: '',
-      title: 'GM-2 · 晴日海盐白底（纯矢量版）',
-      src: './brand-assets/gm2.jpg',
-      desc: '与 NB-2 同概念的纯矢量对照版：几何更规整锐利、可任意改色适配 iOS 18 Tinted/Dark 图标，但真实光学折射质感不如 NB-2 惊艳。'
+      id: 'v2e', tag: '专业摄影范', tagCls: 'a', lane: '快门聚精',
+      title: 'V2-E · 光学快门聚精',
+      src: './brand-assets/v2e.jpg?v=2',
+      desc: '6 瓣海蓝-海沫光学快门叶片向中心收拢，把庞大冗余压薄、定格中心温暖发光的记忆内核。像 Halide / Lightroom 一样专业显贵，最配「PureShot」。'
     },
     {
-      id: 'gm3', engine: 'Gemini 原生矢量', engineCls: 'gm', star: '',
-      title: 'GM-3 · 深海夜汐棱镜（纯矢量版）',
-      src: './brand-assets/gm3.jpg',
-      desc: '与 NB-3 同概念的纯矢量对照版：三层等距玻璃牌清晰利落，29px 极小缩略下边界比光影版更硬朗。'
-    },
-    {
-      id: 'old', engine: '现版基线对照', engineCls: 'old', star: '',
+      id: 'old', tag: '现版对照', tagCls: 'old', lane: '现版基线',
       title: '现版 PhotoTuck（橙色口袋）',
       src: './brand-assets/old_phototuck.jpg',
-      desc: '高饱和橙红泥塑口袋 + 卡通山水 + 对勾：与新的海洋/海盐 UI 风格完全割裂，且在相册清理货架上容易被误认为邮件/待办/收据类工具。'
+      desc: '保留作为视觉升级对照。'
     }
   ];
 
   let curWP = 'hs-light';
-  let curName = '澄册';
-  let curShelf = 'nb2';
+  let curName = '清影';
+  let curShelf = 'v2c';
 
   function renderHome() {
     const hs = document.getElementById('homescreen');
@@ -335,17 +281,18 @@
 
   function renderShelf() {
     document.getElementById('shelfChips').innerHTML = ICONS.filter(i => i.id !== 'old').map(ic => `
-      <button class="chip ${curShelf === ic.id ? 'on' : ''}" onclick="setShelf('${ic.id}')">${ic.id.toUpperCase()} ${ic.title.split('· ')[1].slice(0,6)}</button>
+      <button class="chip ${curShelf === ic.id ? 'on' : ''}" onclick="setShelf('${ic.id}')">${ic.id.toUpperCase()} ${ic.lane}</button>
     `).join('');
 
     const pick = ICONS.find(i => i.id === curShelf) || ICONS[0];
-    const titleStr = curName.match(/^[A-Za-z]/) ? `${curName}: Photo Cleaner` : `${curName}：相册清理与选片`;
-    const subStr = curName.match(/^[A-Za-z]/) ? 'Swipe Photos, Clean Storage' : '本机去重、滑动整理与视频压缩';
+    const isEn = /^[A-Za-z]/.test(curName);
+    const titleStr = isEn ? `${curName}: Photo Cleaner` : `${curName}：相册清理与选片`;
+    const subStr = isEn ? 'Clean Storage, Swipe & Compress' : '去重瘦身、滑动整理与视频压缩';
 
     document.getElementById('shelfList').innerHTML = `
       <div class="shelf-row">
         <div class="comp-ic" style="background:linear-gradient(135deg,#2578FF,#4CC2FF)">✦</div>
-        <div class="shelf-meta"><b>Cleanup: Phone Storage Cleaner</b><small>竞品 #1 · 经典电光蓝 + 星芒（月流水千万级）</small></div>
+        <div class="shelf-meta"><b>Cleanup: Phone Storage Cleaner</b><small>竞品 #1 · 经典电光蓝 + 星芒</small></div>
         <span class="get-btn">获取</span>
       </div>
       <div class="shelf-row">
@@ -355,12 +302,12 @@
       </div>
       <div class="shelf-row ours">
         <div class="sq" style="width:48px;height:48px;"><img src="${pick.src}" /></div>
-        <div class="shelf-meta"><b>${titleStr}</b><small>${subStr} · 【${pick.id.toUpperCase()} ${pick.engine}】</small></div>
+        <div class="shelf-meta"><b>${titleStr}</b><small>${subStr} · 【${pick.id.toUpperCase()} ${pick.lane}】</small></div>
         <span class="get-btn">获取</span>
       </div>
       <div class="shelf-row">
         <div class="comp-ic" style="background:linear-gradient(135deg,#1D68F5,#32AEFF)">🧹</div>
-        <div class="shelf-meta"><b>CleanUp Storage Guru</b><small>竞品 #3 · 亮蓝 + 扫把（工具感重）</small></div>
+        <div class="shelf-meta"><b>CleanUp Storage Guru</b><small>竞品 #3 · 亮蓝 + 扫把</small></div>
         <span class="get-btn">获取</span>
       </div>
     `;
@@ -368,10 +315,10 @@
 
   function renderGrid() {
     document.getElementById('icGrid').innerHTML = ICONS.map(ic => `
-      <div class="ic-card ${ic.star ? 'winner' : ''}">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-          <span class="tag ${ic.engineCls}">${ic.engine}</span>
-          ${ic.star ? `<span class="tag star">${ic.star}</span>` : ''}
+      <div class="ic-card ${ic.tagCls === 'star' ? 'winner' : ''}">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <span class="tag ${ic.tagCls}">${ic.tag}</span>
+          <span style="font-size:11.5px;color:var(--muted);font-weight:600;">${ic.lane}</span>
         </div>
         <div class="ic-top">
           <div class="sq" style="width:96px;height:96px;"><img src="${ic.src}" /></div>
@@ -398,8 +345,7 @@
     curName = n;
     document.querySelectorAll('#nameChips .chip').forEach(c => c.classList.remove('on'));
     btn.classList.add('on');
-    renderHome();
-    renderShelf();
+    renderHome(); renderShelf();
   }
   function setShelf(id) { curShelf = id; renderShelf(); }
   function toggleDark() {
@@ -407,11 +353,8 @@
     document.getElementById('mI').textContent = d ? '☀' : '☾';
     document.getElementById('mT').textContent = d ? '浅色' : '深色';
   }
-
   if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) toggleDark();
-  renderHome();
-  renderShelf();
-  renderGrid();
+  renderHome(); renderShelf(); renderGrid();
 </script>
 </body>
 </html>
