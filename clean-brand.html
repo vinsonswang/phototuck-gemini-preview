@@ -148,12 +148,28 @@
 
   <main class="wrap">
     <section class="hero-banner">
-      <h2>0.3 秒一眼看懂「相册清理 &amp; 整理」，但绝不落入扫帚/四角星俗套</h2>
-      <p>上一版天空意象太偏航空/天气，这版彻底锚回<b>照片卡片、归档收纳盒、擦拭焕新、三选一去重</b>四个核心整理场景；同时保留海天蓝 + 日落珊瑚暖撞色与轻风拂过的清爽感，并附上 <b>Nano Banana 3D 液态玻璃</b> 实拍级图标同屏对比。</p>
+      <h2>★ NB-1 炫酷进化版已上线：棱镜极光 × 水波焦散 × 深海 OLED 霓光</h2>
+      <p>基于你最看中的 <b>NB-1 清风拂片 3D</b>，保留「旧片消散 + 拍立得日落好片 + 清风托举 + 翡翠完成徽章」黄金构图，升级出 <b>NB-1A（极光棱镜钻晶）</b>、<b>NB-1B（深海暗夜 OLED）</b>、<b>NB-1C（极光丝滑玉石）</b> 三款高燃炫酷进化版，与原版 NB-1 同屏直出对比！</p>
       <div class="hero-pills">
-        <span>2 款 Nano Banana 3D 旗舰图标</span>
-        <span>4 款 Gemini 高精矢量图标</span>
-        <span>4 组 App Store 实测零撞名中英名</span>
+        <span>NB-1A 极光棱镜钻晶</span>
+        <span>NB-1B 深海暗夜 OLED</span>
+        <span>NB-1C 极光丝滑玉石</span>
+        <span>原版 NB-1 对照</span>
+      </div>
+    </section>
+
+    <!-- 0. NB-1 Cool Evolution Head-to-Head Spotlight -->
+    <section class="card" style="border: 1.5px solid var(--accent);">
+      <div class="sec-head">
+        <h2>★ NB-1 炫酷进化四连对比（原版 vs 3 款高燃升级版）</h2>
+        <span>点下方切换深浅壁纸，直观感受谁在 iPhone 桌面最炸裂耐看</span>
+      </div>
+      <div class="homescreen hs-dark" id="nb1Spotlight" style="grid-template-columns: repeat(2, 1fr);"></div>
+      <style>@media (min-width: 560px) { #nb1Spotlight { grid-template-columns: repeat(4, 1fr) !important; } }</style>
+      <div class="chip-row" style="margin-top:12px;margin-bottom:0;" id="spotWpChips">
+        <button class="chip on" onclick="setSpotWP('hs-dark', this)">深海暗夜壁纸（最显炫酷）</button>
+        <button class="chip" onclick="setSpotWP('hs-light', this)">浅色晴空壁纸</button>
+        <button class="chip" onclick="setSpotWP('hs-ocean', this)">蔚蓝实景壁纸</button>
       </div>
     </section>
 
@@ -218,66 +234,73 @@
   </main>
 
 <script>
+  const NB1_SERIES = [
+    { id: "NB-1A", title: "极光棱镜钻晶", sub: "七彩折射 · 钻面宝石", img: "brand-assets/nb_cln1a.jpg" },
+    { id: "NB-1B", title: "深海暗夜 OLED", sub: "暗调电影光 · 最炸裂", img: "brand-assets/nb_cln1b.jpg" },
+    { id: "NB-1C", title: "极光丝滑玉石", sub: "炫光丝带 · 苹果滑珠", img: "brand-assets/nb_cln1c.jpg" },
+    { id: "NB-1 原版", title: "清风拂片原版", sub: "温和初版对照", img: "brand-assets/nb_cln1.jpg" }
+  ];
+
   const ICONS = [
     {
-      id: "NB-1",
-      title: "清风拂片 3D",
-      tag: "★ Nano Banana 液态玻璃 · 首推",
+      id: "NB-1A",
+      title: "极光棱镜钻晶 3D",
+      tag: "★ Nano Banana 炫酷旗舰 · 极光折射",
       tagCls: "star",
       winner: true,
-      img: "brand-assets/nb_cln1.jpg",
+      img: "brand-assets/nb_cln1a.jpg",
       pair: "绝配：理清 / SkySweep · 轻拂",
-      desc: "两张半透明磨砂玻璃重复旧片向左上轻盈散开化作微光水滴，纯白瓷釉拍立得主卡留住暖橘日落海浪，一道海沫玻璃丝带优雅托起翡翠勾选徽章——兼得「滑动选片清理」与「轻盈高级感」。"
+      desc: "NB-1 的全面高燃进化！海风丝带升级为带七彩紫青棱镜色散的 3D 液态玻璃流光，相框内海浪加入通透水波焦散光影，旧片边缘化作微光霜晶消散，右下角升级为璀璨多切面翡翠晶钻。"
+    },
+    {
+      id: "NB-1B",
+      title: "深海暗夜 OLED 3D",
+      tag: "★ 暗调电影光影 · 炫酷度 MAX",
+      tagCls: "coral",
+      winner: true,
+      img: "brand-assets/nb_cln1b.jpg",
+      pair: "绝配：理清 / SkySweep",
+      desc: "把晴空背景压深为丝绒午夜蓝 OLED 电影级暗场，让七彩极光玻璃丝带、发光日落珊瑚海浪和璀璨翡翠宝石像 Vision Pro 级发光珠宝一样跃出屏幕——无论浅色还是深色壁纸都杀伤力极强。"
+    },
+    {
+      id: "NB-1C",
+      title: "极光丝滑玉石 3D",
+      tag: "★ 炫酷 × 耐看平衡点 · 苹果滑珠",
+      tagCls: "safe",
+      winner: true,
+      img: "brand-assets/nb_cln1c.jpg",
+      pair: "绝配：理清 / SkySweep · AirTidy",
+      desc: "保留 NB-1A 最惊艳的七彩棱镜液态玻璃流光与水波焦散海面，但把右下角徽章无缝精修为 Apple 原生级丝滑玉石绿珠——既有旗舰级的炫酷光效，60px/29px 缩略图也最干净利落。"
+    },
+    {
+      id: "NB-1",
+      title: "清风拂片 3D（原版）",
+      tag: "Nano Banana 初版对照",
+      tagCls: "sky",
+      winner: false,
+      img: "brand-assets/nb_cln1.jpg",
+      pair: "对照基准：温和清爽风",
+      desc: "最初的温和清爽版本，保留作为对照，一眼能看出 NB-1A / 1B / 1C 在光影层次、材质折射与立体冲击力上的代际飞跃。"
     },
     {
       id: "NB-2",
       title: "有序归匣 3D",
-      tag: "★ Nano Banana 陶瓷雕塑 · 首推",
-      tagCls: "star",
-      winner: true,
-      img: "brand-assets/nb_cln2.jpg",
-      pair: "绝配：理清 / AirTidy · SwiftTidy",
-      desc: "Things 3 × Apple Photos 级别的纯白磨砂陶瓷整理托盘，薄荷青、暖珊瑚、晴空日落三张卡片井井有条立插归档，正面镶嵌一枚温润翡翠完成徽章——一眼懂「整理收纳」，质感贵出两个段位。"
-    },
-    {
-      id: "VEC-1",
-      title: "有序归匣（矢量版）",
-      tag: "Gemini 高精矢量 · 小尺寸极锐利",
-      tagCls: "safe",
+      tag: "Nano Banana 陶瓷雕塑",
+      tagCls: "nb",
       winner: false,
-      img: "brand-assets/cln1.jpg",
+      img: "brand-assets/nb_cln2.jpg",
       pair: "绝配：理清 / AirTidy",
-      desc: "与 NB-2 同构的纯矢量高精版，边缘更利落、对比更强烈，适合偏爱扁平与微立体几何风格、重视 29px 设置页极致清晰度的路线。"
+      desc: "Things 3 × Apple Photos 级别的纯白磨砂陶瓷整理托盘，薄荷青、暖珊瑚、晴空日落三张卡片井井有条立插归档，偏优雅秩序路线。"
     },
     {
       id: "VEC-2",
       title: "晴窗拭净 · 一抹澄明",
       tag: "Gemini 高精矢量 · 清理前后对比",
-      tagCls: "coral",
+      tagCls: "sky",
       winner: false,
       img: "brand-assets/cln2.jpg",
       pair: "绝配：轻拂 / SkySweep · 轻净",
-      desc: "把「清理前雾蒙蒙的重复叠图 → 冰白海风一抹拂净 → 右侧露出绚丽日落好片」的治愈爽感直接凝固在相框里，无扫帚却瞬间秒懂清理动作。"
-    },
-    {
-      id: "VEC-3",
-      title: "清风拂片（矢量版）",
-      tag: "Gemini 高精矢量 · 滑动选片感",
-      tagCls: "sky",
-      winner: false,
-      img: "brand-assets/cln3.jpg",
-      pair: "绝配：轻拂 / SkySweep",
-      desc: "与 NB-1 同构的高精矢量轻快版本，底部的双层海风流线动感十足，清楚表达「滑走重复、留下好片」。"
-    },
-    {
-      id: "VEC-4",
-      title: "轻羽精筛 · 三选一去重",
-      tag: "Gemini 高精矢量 · 相似连拍去重",
-      tagCls: "nb",
-      winner: false,
-      img: "brand-assets/cln4.jpg",
-      pair: "绝配：清册 / AirTrim · NeatRoll",
-      desc: "左右两张重复虚影卡片轻盈淡出飘散，正中央精选好片配翡翠指示条稳稳托起，最精准呼应「相似选片去重 + 轻装瘦身」。"
+      desc: "把「清理前雾蒙蒙重复叠图 → 冰白海风一抹拂净 → 右侧露出绚丽日落好片」的治愈爽感凝固在相框里，极简矢量路线对照。"
     }
   ];
 
@@ -337,8 +360,28 @@
   ];
 
   let currentWP = "hs-light";
+  let spotWP = "hs-dark";
   let currentName = "理清";
   let selectedShelf = 0;
+
+  function renderSpotlight() {
+    const sp = document.getElementById("nb1Spotlight");
+    sp.className = "homescreen " + spotWP;
+    sp.innerHTML = NB1_SERIES.map(ic => `
+      <div class="hs-app">
+        <div class="sq" style="width:76px;height:76px;"><img src="${ic.img}" alt="${ic.title}"></div>
+        <span>${currentName}</span>
+        <div class="hs-tag">${ic.id} · ${ic.sub}</div>
+      </div>
+    `).join("");
+  }
+
+  function setSpotWP(wp, el) {
+    spotWP = wp;
+    document.querySelectorAll("#spotWpChips .chip").forEach(c => c.classList.remove("on"));
+    el.classList.add("on");
+    renderSpotlight();
+  }
 
   function renderHome() {
     const hs = document.getElementById("homescreen");
@@ -448,6 +491,7 @@
     currentName = name;
     document.querySelectorAll("#nameChips .chip").forEach(c => c.classList.remove("on"));
     el.classList.add("on");
+    renderSpotlight();
     renderHome();
     renderShelf();
   }
@@ -462,6 +506,7 @@
     document.getElementById("mT").textContent = dark ? "浅色" : "深色";
   }
 
+  renderSpotlight();
   renderHome();
   renderShelfChips();
   renderShelf();
