@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>四大核心方向精修升级 · 选片 / 分类 / 去重 / 腾空间</title>
+<style>
+  :root {
+    --bg: #F3F6FA; --card: #FFFFFF; --soft: #E8EEF6; --line: rgba(15, 27, 45, 0.09);
+    --ink: #0F1B2D; --muted: #51627A; --accent: #175CD3; --on-accent: #FFFFFF;
+    --coral: #E94B35; --coral-soft: #FDECE9;
+    --safe: #0F7A52; --safe-soft: #E7F2EE; --purple: #6D4EC9; --purple-soft: #EFECF9;
+    --sky-soft: #E6F2FF;
+    --shadow: 0 8px 24px rgba(15, 32, 66, 0.07);
+  }
+  html.dark {
+    --bg: #080D16; --card: #121B29; --soft: #1B283C; --line: rgba(148, 188, 255, 0.14);
+    --ink: #F2F6FC; --muted: #9BB0C9; --accent: #6CA8FF; --on-accent: #071630;
+    --coral: #FF7B6B; --coral-soft: #3B2025;
+    --safe: #52D69A; --safe-soft: #1B3338; --purple: #BA99FF; --purple-soft: #2B2E49;
+    --sky-soft: #172B47;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5;
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    transition: background .2s ease, color .2s ease;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar h1 { margin: 0; font-size: 16px; font-weight: 780; letter-spacing: -0.02em; }
+  .topbar small { display: block; font-size: 11.5px; color: var(--muted); }
+  .btn-pill {
+    border: 1px solid var(--line); background: var(--card); color: var(--accent);
+    height: 36px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 22px; }
+  .hero-banner {
+    border-radius: 24px; padding: 18px 18px 16px;
+    background: linear-gradient(135deg, #07297C 0%, #146BF0 56%, #2AC8FF 100%);
+    color: #FFFFFF; box-shadow: 0 14px 32px rgba(7, 41, 124, 0.25);
+  }
+  .hero-banner h2 { margin: 0 0 6px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .hero-banner p { margin: 0; font-size: 13px; color: rgba(240,248,255,0.94); line-height: 1.56; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .hero-pills span {
+    font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+  }
+
+  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+  .sec-head h2 { margin: 0; font-size: 17px; font-weight: 780; letter-spacing: -0.02em; }
+  .sec-head span { font-size: 12px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); }
+  .sq {
+    border-radius: 22.5%; overflow: hidden; display: block; flex-shrink: 0; background: var(--soft);
+    box-shadow: 0 6px 18px rgba(4, 18, 52, 0.20), inset 0 0 0 0.5px rgba(255,255,255,0.32);
+  }
+  .sq img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--soft); color: var(--muted);
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 660; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .chip.on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+
+  .homescreen {
+    border-radius: 26px; padding: 22px 14px 20px;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 10px;
+    transition: background .25s ease;
+  }
+  @media (min-width: 560px) { .homescreen { grid-template-columns: repeat(4, 1fr); } }
+  .hs-light { background: linear-gradient(155deg, #E3EEFF 0%, #F4F8FF 52%, #DFF4F3 100%); color: #0F1B2D; }
+  .hs-dark { background: linear-gradient(155deg, #050B18 0%, #0D1E3F 52%, #081529 100%); color: #F5F8FD; }
+  .hs-ocean { background: linear-gradient(160deg, #103A88 0%, #1F72D6 48%, #48B9EC 100%); color: #FFFFFF; }
+  .hs-app { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .hs-app .sq { width: 68px; height: 68px; }
+  .hs-app span { font-size: 12.5px; font-weight: 680; max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+  .hs-light .hs-app span { text-shadow: none; }
+  .hs-tag { font-size: 10.5px; opacity: 0.82; margin-top: -4px; }
+
+  .shelf-row {
+    display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+    border-radius: 16px; border: 1px solid var(--line); background: var(--soft); margin-bottom: 8px;
+  }
+  .shelf-row.ours { background: color-mix(in srgb, var(--accent) 10%, var(--card)); border-color: var(--accent); }
+  .shelf-meta { flex: 1; min-width: 0; }
+  .shelf-meta b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shelf-meta small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .get-btn {
+    background: var(--card); color: var(--accent); border: 1px solid var(--line);
+    padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 760; flex-shrink: 0;
+  }
+  .shelf-row.ours .get-btn { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .comp-ic {
+    width: 48px; height: 48px; border-radius: 22.5%; flex-shrink: 0;
+    display: grid; place-items: center; color: #FFFFFF; font-weight: 800; font-size: 16px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.14);
+  }
+
+  .ic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+  .ic-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+  }
+  .ic-card.winner { border: 1.5px solid var(--accent); }
+  .ic-top { display: flex; align-items: center; gap: 14px; }
+  .ic-sizes { display: flex; align-items: flex-end; gap: 10px; }
+  .tag { display: inline-flex; font-size: 11px; font-weight: 740; padding: 2px 8px; border-radius: 999px; }
+  .tag.star { background: var(--accent); color: var(--on-accent); }
+  .tag.coral { background: var(--coral-soft); color: var(--coral); }
+  .tag.safe { background: var(--safe-soft); color: var(--safe); }
+  .tag.nb { background: var(--purple-soft); color: var(--purple); }
+  .ic-desc { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.58; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
+  .foot-links a {
+    color: var(--accent); text-decoration: none; font-size: 12.5px; font-weight: 680;
+    padding: 7px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>四大方向精修升级 · 选片 / 分类 / 去重 / 腾空间</h1>
+      <small>消除交友感、通讯录感、苹果花撞脸风险与禁止红杠感 · 100% 原创矢量精修</small>
+    </div>
+    <button class="btn-pill" onclick="toggleDark()"><span id="mI">☾</span><span id="mT">深色</span></button>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-banner">
+      <h2>保留你挑出的 4 个极佳功能隐喻，逐个完成商业级审美与过审精修</h2>
+      <p>你发的这四个方向各自踩中了相册整理最核心的四大卖点：<b>相册去留（选片）</b>、<b>挑片入册（分类）</b>、<b>照片不重样（去重）</b>、<b>相册减法（腾空间）</b>。这一版保留 100% 核心意象，重点消除了原图里偏瘦小、像交友软件/通讯录、疑似撞脸苹果相册花瓣以及红色禁止杠的隐患！</p>
+      <div class="hero-pills">
+        <span>OPT-1 相册去留升级</span>
+        <span>OPT-2 挑片入册升级</span>
+        <span>OPT-3 照片不重样升级</span>
+        <span>OPT-4 相册减法升级</span>
+      </div>
+    </section>
+
+    <!-- 1. Home Screen 68px Test -->
+    <section class="card" style="border: 1.5px solid var(--accent);">
+      <div class="sec-head">
+        <h2>1. iPhone 桌面实寸模拟（切壁纸 &amp; 自由套用名称）</h2>
+        <span>白底 3 款 + 深海暗夜 1 款，直接感受桌面实装气场</span>
+      </div>
+      <div class="chip-row" id="wpChips">
+        <button class="chip on" onclick="setWP('hs-light', this)">浅色极简壁纸</button>
+        <button class="chip" onclick="setWP('hs-dark', this)">深海暗夜壁纸</button>
+        <button class="chip" onclick="setWP('hs-ocean', this)">蔚蓝实景壁纸</button>
+      </div>
+      <div class="chip-row" id="nameChips">
+        <button class="chip on" onclick="setAppName('', this)">各自对应名称</button>
+        <button class="chip" onclick="setAppName('划净相册', this)">统一：划净相册</button>
+        <button class="chip" onclick="setAppName('滤清', this)">统一：滤清</button>
+        <button class="chip" onclick="setAppName('归序', this)">统一：归序</button>
+        <button class="chip" onclick="setAppName('SkySweep', this)">EN: SkySweep</button>
+        <button class="chip" onclick="setAppName('PixZero', this)">EN: PixZero</button>
+        <button class="chip" onclick="setAppName('AirTidy', this)">EN: AirTidy</button>
+      </div>
+      <div id="homescreen" class="homescreen hs-light">
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/opt1.jpg" alt="相册去留"></div>
+        <span>相册去留</span>
+        <div class="hs-tag">OPT-1 · 选片</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/opt2.jpg" alt="挑片入册"></div>
+        <span>挑片入册</span>
+        <div class="hs-tag">OPT-2 · 分类</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/opt3.jpg" alt="照片不重样"></div>
+        <span>照片不重样</span>
+        <div class="hs-tag">OPT-3 · 去重</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/opt4.jpg" alt="相册减法"></div>
+        <span>相册减法</span>
+        <div class="hs-tag">OPT-4 · 腾空间</div>
+      </div></div>
+    </section>
+
+    <!-- 2. Category 05 Shelf PK -->
+    <section class="card">
+      <div class="sec-head">
+        <h2>2. 放进 App Store 第 5 品类（Phone Storage Cleaners）真实货架 PK</h2>
+        <span>白底 3 款与深海暗夜款放进清一色电光蓝竞品里，辨识度直接拉满</span>
+      </div>
+      <div class="chip-row" id="shelfChips"><button class="chip on" onclick="pickShelf(0)">OPT-1 相册去留</button><button class="chip " onclick="pickShelf(1)">OPT-2 挑片入册</button><button class="chip " onclick="pickShelf(2)">OPT-3 照片不重样</button><button class="chip " onclick="pickShelf(3)">OPT-4 相册减法</button></div>
+      <div id="shelfList"><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#257BFF,#00C4FF)">✦</div><div class="shelf-meta"><b>Cleanup: Phone Storage Cleaner</b><small>经典电光蓝 + 四角星</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#1D4ED8,#3B82F6)">AI</div><div class="shelf-meta"><b>AI Cleaner: Clean Up Storage</b><small>深蓝底 + AI 字母图标</small></div><span class="get-btn">获取</span></div><div class="shelf-row ours"><div class="sq" style="width:48px;height:48px;"><img src="brand-assets/opt1.jpg" alt="OPT-1"></div><div class="shelf-meta"><b>相册去留 - 滑动选片与智能清理</b><small>★ 当前选中（OPT-1） · 选好片、删重图、归相簿、腾空间</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#2B65F5,#60A5FA)">🧹</div><div class="shelf-meta"><b>CleanUp: Storage Cleaner</b><small>电光蓝 + 扫帚图标</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#0F172A,#1E3A5F)">⧉</div><div class="shelf-meta"><b>SwipeWipe: Photo Cleaner</b><small>深色叠层卡片图标</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#38BDF8,#2563EB)">🛡</div><div class="shelf-meta"><b>Boost Cleaner - Clean Storage</b><small>蓝白盾牌 + 四角星</small></div><span class="get-btn">获取</span></div></div>
+    </section>
+
+    <!-- 3. Detailed Breakdown -->
+    <section>
+      <div class="sec-head">
+        <h2>3. 四大方向逐项升级拆解（60px / 44px / 29px 缩略压测）</h2>
+        <span>全部为 1024×1024 纯矢量 SVG 源文件，0 苹果花 IP 撞脸风险</span>
+      </div>
+      <div class="ic-grid" id="icGrid">
+      <article class="ic-card winner">
+        <div class="ic-top">
+          <div class="sq" style="width:94px;height:94px;"><img src="brand-assets/opt1.jpg" alt="相册去留"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag coral">★ 去交友歧义 · 饱满拍立得选片</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">OPT-1 · 相册去留（选片 · 升级版）</h3>
+          </div>
+        </div>
+        <p class="ic-desc">放大主体至黄金占比，在两张拍立得卡内加入极简山影与顶部相机角标，彻底消除“像交友软件划卡”的歧义；后方珊瑚减号卡带滑出动势，前方晴海蓝爱心卡通透明快。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/opt1.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/opt1.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/opt1.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card winner">
+        <div class="ic-top">
+          <div class="sq" style="width:94px;height:94px;"><img src="brand-assets/opt2.jpg" alt="挑片入册"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag star">★ 去通讯录感 · 零苹果花 IP 风险</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">OPT-2 · 挑片入册（分类 · 升级版）</h3>
+          </div>
+        </div>
+        <p class="ic-desc">去掉像通讯录的活页白环，改为压纹精装相册书脊，并在顶部露出一角即将滑入归档的日落相片；封面改用 100% 原创的晴海双峰相窗+微光星，搭配右侧三色分类页签，零撞脸审核风险。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/opt2.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/opt2.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/opt2.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card winner">
+        <div class="ic-top">
+          <div class="sq" style="width:94px;height:94px;"><img src="brand-assets/opt3.jpg" alt="照片不重样"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag safe">★ 暗夜极光 · 同景重图碎散留一</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">OPT-3 · 照片不重样（去重 · 升级版）</h3>
+          </div>
+        </div>
+        <p class="ic-desc">午夜深海 OLED 底色上，两张照片改为独创同景山海图（零苹果花侵权风险）：后方微倾暗蓝重图碎裂出 5 颗由实渐虚的玻璃像素方块消散，前方薄荷青液态玻璃主卡定格锐利纯白雪峰与暖金日，0.2 秒看懂去重留一。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/opt3.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/opt3.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/opt3.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card winner">
+        <div class="ic-top">
+          <div class="sq" style="width:94px;height:94px;"><img src="brand-assets/opt4.jpg" alt="相册减法"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag nb">★ 叶片剥离减负 · 海天晨曦光圈</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">OPT-4 · 相册减法（腾空间 · 升级版）</h3>
+          </div>
+        </div>
+        <p class="ic-desc">告别谷歌式彩虹拼色与生硬红杠！6 叶精密光圈升级为和谐高定的「海天晨曦光谱」，右上角第 6 片化作半透冰青叶片洁净向外剥离并飘出微光粒，中心以温润立体的珊瑚减负胶囊点睛「做减法、腾空间」。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/opt4.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/opt4.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/opt4.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article></div>
+    </section>
+
+    <div class="foot-links">
+      <a href="swipe-clean-brand.html">← 上一版「划净相册」5 款</a>
+      <a href="photo-brand.html">实景摄影 3D 版</a>
+      <a href="index.html">回到交互原型</a>
+    </div>
+  </main>
+
+<script>
+  const ICONS = [{"id": "OPT-1", "name": "相册去留", "sub": "选片 · 升级版", "tag": "★ 去交友歧义 · 饱满拍立得选片", "tagCls": "coral", "img": "brand-assets/opt1.jpg", "desc": "放大主体至黄金占比，在两张拍立得卡内加入极简山影与顶部相机角标，彻底消除“像交友软件划卡”的歧义；后方珊瑚减号卡带滑出动势，前方晴海蓝爱心卡通透明快。"}, {"id": "OPT-2", "name": "挑片入册", "sub": "分类 · 升级版", "tag": "★ 去通讯录感 · 零苹果花 IP 风险", "tagCls": "star", "img": "brand-assets/opt2.jpg", "desc": "去掉像通讯录的活页白环，改为压纹精装相册书脊，并在顶部露出一角即将滑入归档的日落相片；封面改用 100% 原创的晴海双峰相窗+微光星，搭配右侧三色分类页签，零撞脸审核风险。"}, {"id": "OPT-3", "name": "照片不重样", "sub": "去重 · 升级版", "tag": "★ 暗夜极光 · 同景重图碎散留一", "tagCls": "safe", "img": "brand-assets/opt3.jpg", "desc": "午夜深海 OLED 底色上，两张照片改为独创同景山海图（零苹果花侵权风险）：后方微倾暗蓝重图碎裂出 5 颗由实渐虚的玻璃像素方块消散，前方薄荷青液态玻璃主卡定格锐利纯白雪峰与暖金日，0.2 秒看懂去重留一。"}, {"id": "OPT-4", "name": "相册减法", "sub": "腾空间 · 升级版", "tag": "★ 叶片剥离减负 · 海天晨曦光圈", "tagCls": "nb", "img": "brand-assets/opt4.jpg", "desc": "告别谷歌式彩虹拼色与生硬红杠！6 叶精密光圈升级为和谐高定的「海天晨曦光谱」，右上角第 6 片化作半透冰青叶片洁净向外剥离并飘出微光粒，中心以温润立体的珊瑚减负胶囊点睛「做减法、腾空间」。"}];
+  const COMPETITORS = [
+    { name: "Cleanup: Phone Storage Cleaner", sub: "经典电光蓝 + 四角星", bg: "linear-gradient(135deg,#257BFF,#00C4FF)", glyph: "✦" },
+    { name: "AI Cleaner: Clean Up Storage", sub: "深蓝底 + AI 字母图标", bg: "linear-gradient(135deg,#1D4ED8,#3B82F6)", glyph: "AI" },
+    { name: "CleanUp: Storage Cleaner", sub: "电光蓝 + 扫帚图标", bg: "linear-gradient(135deg,#2B65F5,#60A5FA)", glyph: "🧹" },
+    { name: "SwipeWipe: Photo Cleaner", sub: "深色叠层卡片图标", bg: "linear-gradient(135deg,#0F172A,#1E3A5F)", glyph: "⧉" },
+    { name: "Boost Cleaner - Clean Storage", sub: "蓝白盾牌 + 四角星", bg: "linear-gradient(135deg,#38BDF8,#2563EB)", glyph: "🛡" }
+  ];
+
+  let currentWP = "hs-light";
+  let overrideName = "";
+  let selectedShelf = 0;
+
+  function renderHome() {
+    const hs = document.getElementById("homescreen");
+    hs.className = "homescreen " + currentWP;
+    hs.innerHTML = ICONS.map(ic => `
+      <div class="hs-app">
+        <div class="sq"><img src="${ic.img}" alt="${ic.name}"></div>
+        <span>${overrideName || ic.name}</span>
+        <div class="hs-tag">${ic.id} · ${ic.sub.split(" · ")[0]}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderShelfChips() {
+    document.getElementById("shelfChips").innerHTML = ICONS.map((ic, idx) =>
+      `<button class="chip ${idx === selectedShelf ? "on" : ""}" onclick="pickShelf(${idx})">${ic.id} ${ic.name}</button>`
+    ).join("");
+  }
+
+  function renderShelf() {
+    const ours = ICONS[selectedShelf];
+    const displayName = overrideName || ours.name;
+    const isEn = /^[A-Za-z]/.test(displayName);
+    const title = isEn ? `${displayName}: Photo Cleaner & Organizer` : `${displayName} - 滑动选片与智能清理`;
+    const sub = isEn ? "Swipe, deduplicate, organize & free space" : "选好片、删重图、归相簿、腾空间";
+    const rows = [
+      COMPETITORS[0],
+      COMPETITORS[1],
+      { ours: true, title, sub, img: ours.img, id: ours.id },
+      COMPETITORS[2],
+      COMPETITORS[3],
+      COMPETITORS[4]
+    ];
+    document.getElementById("shelfList").innerHTML = rows.map(r => r.ours ? `
+      <div class="shelf-row ours">
+        <div class="sq" style="width:48px;height:48px;"><img src="${r.img}" alt="${r.id}"></div>
+        <div class="shelf-meta">
+          <b>${r.title}</b>
+          <small>★ 当前选中（${r.id}） · ${r.sub}</small>
+        </div>
+        <span class="get-btn">获取</span>
+      </div>
+    ` : `
+      <div class="shelf-row">
+        <div class="comp-ic" style="background:${r.bg}">${r.glyph}</div>
+        <div class="shelf-meta">
+          <b>${r.name}</b>
+          <small>${r.sub}</small>
+        </div>
+        <span class="get-btn">获取</span>
+      </div>
+    `).join("");
+  }
+
+  function setWP(wp, el) {
+    currentWP = wp;
+    document.querySelectorAll("#wpChips .chip").forEach(c => c.classList.remove("on"));
+    el.classList.add("on");
+    renderHome();
+  }
+  function setAppName(name, el) {
+    overrideName = name;
+    document.querySelectorAll("#nameChips .chip").forEach(c => c.classList.remove("on"));
+    el.classList.add("on");
+    renderHome();
+    renderShelf();
+  }
+  function pickShelf(idx) {
+    selectedShelf = idx;
+    renderShelfChips();
+    renderShelf();
+  }
+  function toggleDark() {
+    const dark = document.documentElement.classList.toggle("dark");
+    document.getElementById("mI").textContent = dark ? "☀︎" : "☾";
+    document.getElementById("mT").textContent = dark ? "浅色" : "深色";
+  }
+</script>
+</body>
+</html>
