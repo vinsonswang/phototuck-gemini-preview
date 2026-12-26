@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>清扫刷 × 亚克力收纳盒 · 6 款立体精修对比方案</title>
+<style>
+  :root {
+    --bg: #F3F6FA; --card: #FFFFFF; --soft: #E8EEF6; --line: rgba(15, 27, 45, 0.09);
+    --ink: #0F1B2D; --muted: #51627A; --accent: #175CD3; --on-accent: #FFFFFF;
+    --coral: #E94B35; --coral-soft: #FDECE9;
+    --safe: #0F7A52; --safe-soft: #E7F2EE; --purple: #6D4EC9; --purple-soft: #EFECF9;
+    --sky-soft: #E6F2FF;
+    --shadow: 0 8px 24px rgba(15, 32, 66, 0.07);
+  }
+  html.dark {
+    --bg: #080D16; --card: #121B29; --soft: #1B283C; --line: rgba(148, 188, 255, 0.14);
+    --ink: #F2F6FC; --muted: #9BB0C9; --accent: #6CA8FF; --on-accent: #071630;
+    --coral: #FF7B6B; --coral-soft: #3B2025;
+    --safe: #52D69A; --safe-soft: #1B3338; --purple: #BA99FF; --purple-soft: #2B2E49;
+    --sky-soft: #172B47;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5;
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    transition: background .2s ease, color .2s ease;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar h1 { margin: 0; font-size: 16px; font-weight: 780; letter-spacing: -0.02em; }
+  .topbar small { display: block; font-size: 11.5px; color: var(--muted); }
+  .btn-pill {
+    border: 1px solid var(--line); background: var(--card); color: var(--accent);
+    height: 36px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 22px; }
+  .hero-banner {
+    border-radius: 24px; padding: 18px 18px 16px;
+    background: linear-gradient(135deg, #07309C 0%, #1676F5 55%, #34C4FF 100%);
+    color: #FFFFFF; box-shadow: 0 14px 32px rgba(7, 48, 156, 0.25);
+  }
+  .hero-banner h2 { margin: 0 0 6px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .hero-banner p { margin: 0; font-size: 13px; color: rgba(240,248,255,0.94); line-height: 1.56; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .hero-pills span {
+    font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+  }
+
+  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+  .sec-head h2 { margin: 0; font-size: 17px; font-weight: 780; letter-spacing: -0.02em; }
+  .sec-head span { font-size: 12px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); }
+  .sq {
+    border-radius: 22.5%; overflow: hidden; display: block; flex-shrink: 0; background: var(--soft);
+    box-shadow: 0 6px 18px rgba(4, 18, 52, 0.22), inset 0 0 0 0.5px rgba(255,255,255,0.32);
+  }
+  .sq img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--soft); color: var(--muted);
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 660; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .chip.on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+
+  .homescreen {
+    border-radius: 26px; padding: 20px 12px 18px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px;
+    transition: background .25s ease;
+  }
+  @media (min-width: 620px) { .homescreen { grid-template-columns: repeat(6, 1fr); } }
+  .hs-light { background: linear-gradient(155deg, #E3EEFF 0%, #F4F8FF 52%, #DFF4F3 100%); color: #0F1B2D; }
+  .hs-dark { background: linear-gradient(155deg, #050B18 0%, #0D1E3F 52%, #081529 100%); color: #F5F8FD; }
+  .hs-ocean { background: linear-gradient(160deg, #103A88 0%, #1F72D6 48%, #48B9EC 100%); color: #FFFFFF; }
+  .hs-app { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .hs-app .sq { width: 62px; height: 62px; }
+  .hs-app span { font-size: 12px; font-weight: 660; max-width: 88px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+  .hs-light .hs-app span { text-shadow: none; }
+  .hs-tag { font-size: 10px; opacity: 0.82; margin-top: -4px; }
+
+  .shelf-row {
+    display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+    border-radius: 16px; border: 1px solid var(--line); background: var(--soft); margin-bottom: 8px;
+  }
+  .shelf-row.ours { background: color-mix(in srgb, var(--accent) 10%, var(--card)); border-color: var(--accent); }
+  .shelf-meta { flex: 1; min-width: 0; }
+  .shelf-meta b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shelf-meta small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .get-btn {
+    background: var(--card); color: var(--accent); border: 1px solid var(--line);
+    padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 760; flex-shrink: 0;
+  }
+  .shelf-row.ours .get-btn { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .comp-ic {
+    width: 48px; height: 48px; border-radius: 22.5%; flex-shrink: 0;
+    display: grid; place-items: center; color: #FFFFFF; font-weight: 800; font-size: 16px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.14);
+  }
+
+  .ic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+  .ic-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+  }
+  .ic-card.winner { border: 1.5px solid var(--accent); }
+  .ic-top { display: flex; align-items: center; gap: 14px; }
+  .ic-sizes { display: flex; align-items: flex-end; gap: 10px; }
+  .tag { display: inline-flex; font-size: 11px; font-weight: 740; padding: 2px 8px; border-radius: 999px; }
+  .tag.star { background: var(--accent); color: var(--on-accent); }
+  .tag.coral { background: var(--coral-soft); color: var(--coral); }
+  .tag.safe { background: var(--safe-soft); color: var(--safe); }
+  .tag.nb { background: var(--purple-soft); color: var(--purple); }
+  .tag.sky { background: var(--sky-soft); color: var(--accent); }
+  .ic-desc { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.58; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
+  .foot-links a {
+    color: var(--accent); text-decoration: none; font-size: 12.5px; font-weight: 680;
+    padding: 7px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>实体拟物双方向精修 · 亚克力收纳盒 × 清扫刷</h1>
+      <small>保留 0.1 秒直觉与高级实体触感 · 修正安全边距与海洋配色统一 · 3D 精修 + 矢量双轨</small>
+    </div>
+    <button class="btn-pill" onclick="toggleDark()"><span id="mI">☾</span><span id="mT">深色</span></button>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-banner">
+      <h2>精准对准你的两大心头好：半透亚克力相册收纳盒 × 雪山相片轻扫刷</h2>
+      <p>这两张参考图的共同杀手锏是<b>极具 Apple 实体工业美感的真实物件 + 高辨识风景照</b>。我分别围绕「<b>半透亚克力收纳盒</b>」和「<b>相片叠清扫刷</b>」各做了 3 个精修版本——重点解决了原图贴边裁切、刺眼纯蓝底以及与 App 海洋风格色系不统一的问题，同时提供 29px 极清矢量对照！</p>
+      <div class="hero-pills">
+        <span>BOX-1 晴海蓝透亚克力 3D</span>
+        <span>BOX-2 琥珀橙透亚克力 3D</span>
+        <span>BOX-3 精雕矢量亚克力</span>
+        <span>BRUSH-1 海蓝柔光清扫刷 3D</span>
+        <span>BRUSH-2/3 蓝白双版精雕矢量</span>
+      </div>
+    </section>
+
+    <!-- 1. Home Screen 62px Test -->
+    <section class="card" style="border: 1.5px solid var(--accent);">
+      <div class="sec-head">
+        <h2>1. iPhone 桌面 62px 实寸模拟（左 3 款收纳盒 / 右 3 款清扫刷）</h2>
+        <span>切换深浅壁纸与中英文名称，看谁在桌面最像苹果高定独立 App</span>
+      </div>
+      <div class="chip-row" id="wpChips">
+        <button class="chip on" onclick="setWP('hs-light', this)">浅色极简壁纸</button>
+        <button class="chip" onclick="setWP('hs-dark', this)">深海暗夜壁纸</button>
+        <button class="chip" onclick="setWP('hs-ocean', this)">蔚蓝实景壁纸</button>
+      </div>
+      <div class="chip-row" id="nameChips">
+        <button class="chip on" onclick="setAppName('划净相册', this)">中文：划净相册</button>
+        <button class="chip" onclick="setAppName('挑片入册', this)">中文：挑片入册</button>
+        <button class="chip" onclick="setAppName('归序', this)">中文：归序</button>
+        <button class="chip" onclick="setAppName('滤清', this)">中文：滤清</button>
+        <button class="chip" onclick="setAppName('AirTidy', this)">EN: AirTidy</button>
+        <button class="chip" onclick="setAppName('SkySweep', this)">EN: SkySweep</button>
+        <button class="chip" onclick="setAppName('TidyGlide', this)">EN: TidyGlide</button>
+      </div>
+      <div id="homescreen" class="homescreen hs-light">
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/box1.jpg" alt="晴海蓝透亚克力盒 3D"></div>
+        <span>划净相册</span>
+        <div class="hs-tag">BOX-1</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/box2.jpg" alt="琥珀橙透亚克力盒 3D（精修）"></div>
+        <span>划净相册</span>
+        <div class="hs-tag">BOX-2</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/box3.jpg" alt="晴海亚克力盒（苹果精雕矢量）"></div>
+        <span>划净相册</span>
+        <div class="hs-tag">BOX-3</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/brush1.jpg" alt="海蓝精修清扫刷 3D"></div>
+        <span>划净相册</span>
+        <div class="hs-tag">BRUSH-1</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/brush2.jpg" alt="海蓝清扫刷（苹果精雕矢量）"></div>
+        <span>划净相册</span>
+        <div class="hs-tag">BRUSH-2</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/brush3.jpg" alt="冰白高定清扫刷（白底破圈）"></div>
+        <span>划净相册</span>
+        <div class="hs-tag">BRUSH-3</div>
+      </div></div>
+    </section>
+
+    <!-- 2. Category 05 Shelf Battle -->
+    <section class="card">
+      <div class="sec-head">
+        <h2>2. 放进 App Store 第 5 品类（Phone Storage Cleaners）货架实测</h2>
+        <span>特别体验 BOX-1 海洋蓝亚克力、BOX-2 暖琥珀亚克力、BRUSH-1 3D 刷子对竞品的降维打击</span>
+      </div>
+      <div class="chip-row" id="shelfChips"><button class="chip on" onclick="pickShelf(0)">BOX-1 晴海蓝透亚克力盒 3D</button><button class="chip " onclick="pickShelf(1)">BOX-2 琥珀橙透亚克力盒 3D</button><button class="chip " onclick="pickShelf(2)">BOX-3 晴海亚克力盒</button><button class="chip " onclick="pickShelf(3)">BRUSH-1 海蓝精修清扫刷 3D</button><button class="chip " onclick="pickShelf(4)">BRUSH-2 海蓝清扫刷</button><button class="chip " onclick="pickShelf(5)">BRUSH-3 冰白高定清扫刷</button></div>
+      <div id="shelfList"><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#257BFF,#00C4FF)">✦</div><div class="shelf-meta"><b>Cleanup: Phone Storage Cleaner</b><small>经典电光蓝 + 四角星</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#1D4ED8,#3B82F6)">AI</div><div class="shelf-meta"><b>AI Cleaner: Clean Up Storage</b><small>深蓝底 + AI 字母图标</small></div><span class="get-btn">获取</span></div><div class="shelf-row ours"><div class="sq" style="width:48px;height:48px;"><img src="brand-assets/box1.jpg" alt="BOX-1"></div><div class="shelf-meta"><b>划净相册 - 智能整理与相册清理</b><small>★ 当前选中（BOX-1） · 挑好片、归相簿、清重图、腾空间</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#2B65F5,#60A5FA)">🧹</div><div class="shelf-meta"><b>CleanUp: Storage Cleaner</b><small>电光蓝 + 扫帚图标</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#0F172A,#1E3A5F)">⧉</div><div class="shelf-meta"><b>SwipeWipe: Photo Cleaner</b><small>深色叠层卡片图标</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#38BDF8,#2563EB)">🛡</div><div class="shelf-meta"><b>Boost Cleaner - Clean Storage</b><small>蓝白盾牌 + 四角星</small></div><span class="get-btn">获取</span></div></div>
+    </section>
+
+    <!-- 3. Detailed 60 / 44 / 29px Inspection -->
+    <section>
+      <div class="sec-head">
+        <h2>3. 六款双轨精修细节与 60px / 44px / 29px 小尺寸对比</h2>
+        <span>3D 实拍级物理质感 vs Apple 精雕矢量锐度，直接按真机缩略效果决胜</span>
+      </div>
+      <div class="ic-grid" id="icGrid">
+      <article class="ic-card winner">
+        <div class="ic-top">
+          <div class="sq" style="width:94px;height:94px;"><img src="brand-assets/box1.jpg" alt="晴海蓝透亚克力盒 3D"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag star">★ 海洋 UI 绝配 · 3D 实拍级亚克力</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">BOX-1 · 晴海蓝透亚克力盒 3D</h3>
+          </div>
+        </div>
+        <p class="ic-desc">完整保留参考图惊艳的 3D 半透亚克力物理折光、樱花富士山实景照片与三色分类签，将盒体精准转化为与你海洋风格 100% 统一的「晴海蓝透亚克力」+ 冰白瓷底，同时留出 Apple 最佳安全边距，彻底防止被 iOS 圆角裁切盒底。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/box1.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/box1.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/box1.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card winner">
+        <div class="ic-top">
+          <div class="sq" style="width:94px;height:94px;"><img src="brand-assets/box2.jpg" alt="琥珀橙透亚克力盒 3D（精修）"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag coral">★ 货架破圈王 · 暖琥珀透明质感</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">BOX-2 · 琥珀橙透亚克力盒 3D（精修）</h3>
+          </div>
+        </div>
+        <p class="ic-desc">保留参考图极强吸睛力的暖琥珀半透亚克力盒体，去除黑边并缩放至 90% 黄金安全框，升级柔润珠光奶白底色并提升照片通透度——放进 App Store 第 5 品类清一色蓝海里第一眼抓爆眼球。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/box2.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/box2.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/box2.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card ">
+        <div class="ic-top">
+          <div class="sq" style="width:94px;height:94px;"><img src="brand-assets/box3.jpg" alt="晴海亚克力盒（苹果精雕矢量）"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag sky">极简 29px 超清晰 · 100% 矢量</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">BOX-3 · 晴海亚克力盒（苹果精雕矢量）</h3>
+          </div>
+        </div>
+        <p class="ic-desc">针对 29px 极小尺寸重绘的纯矢量精雕版：简化樱花与富士山笔触，避免小图噪点，搭配珊瑚/薄荷/暖金三色页签与半透蓝盒体，放大无限锐利。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/box3.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/box3.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/box3.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card winner">
+        <div class="ic-top">
+          <div class="sq" style="width:94px;height:94px;"><img src="brand-assets/brush1.jpg" alt="海蓝精修清扫刷 3D"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag safe">★ 3D 拟物质感 · 升级深海柔光底</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">BRUSH-1 · 海蓝精修清扫刷 3D</h3>
+          </div>
+        </div>
+        <p class="ic-desc">将原图偏刺眼的纯平面电光蓝底升级为高级深海钴蓝→晴空径向柔光渐变，主体微收至 90% Apple 安全区（彻底解决刷毛顶底、手柄贴右裁切的问题），保留令人愉悦的写实雪山与金色柔毛刷头质感。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/brush1.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/brush1.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/brush1.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card ">
+        <div class="ic-top">
+          <div class="sq" style="width:94px;height:94px;"><img src="brand-assets/brush2.jpg" alt="海蓝清扫刷（苹果精雕矢量）"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag nb">Apple Big Sur 精雕风 · 0 噪点</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">BRUSH-2 · 海蓝清扫刷（苹果精雕矢量）</h3>
+          </div>
+        </div>
+        <p class="ic-desc">将写实刷毛与雪山提炼为 Apple 精雕 3D 矢量风格，金属青箍与暖橙手柄光泽利落，缩到 44px / 29px 依然像苹果原生工具一样干净明快。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/brush2.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/brush2.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/brush2.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card ">
+        <div class="ic-top">
+          <div class="sq" style="width:94px;height:94px;"><img src="brand-assets/brush3.jpg" alt="冰白高定清扫刷（白底破圈）"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag coral">白底反相 · 跳出蓝海竞品</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">BRUSH-3 · 冰白高定清扫刷（白底破圈）</h3>
+          </div>
+        </div>
+        <p class="ic-desc">把「雪山双叠照 + 珊瑚金毛刷 + 拂出小相片」搬到高定瓷白底色上，兼顾「一眼懂相册清理」与「在清一色蓝底竞品里瞬间跳出」两大优势。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/brush3.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/brush3.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/brush3.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article></div>
+    </section>
+
+    <div class="foot-links">
+      <a href="four-directions.html">← 上一轮四大方向</a>
+      <a href="swipe-clean-brand.html">划净相册 5 款</a>
+      <a href="index.html">回到交互原型</a>
+    </div>
+  </main>
+
+<script>
+  const ICONS = [{"id": "BOX-1", "title": "晴海蓝透亚克力盒 3D", "tag": "★ 海洋 UI 绝配 · 3D 实拍级亚克力", "tagCls": "star", "winner": true, "img": "brand-assets/box1.jpg", "desc": "完整保留参考图惊艳的 3D 半透亚克力物理折光、樱花富士山实景照片与三色分类签，将盒体精准转化为与你海洋风格 100% 统一的「晴海蓝透亚克力」+ 冰白瓷底，同时留出 Apple 最佳安全边距，彻底防止被 iOS 圆角裁切盒底。"}, {"id": "BOX-2", "title": "琥珀橙透亚克力盒 3D（精修）", "tag": "★ 货架破圈王 · 暖琥珀透明质感", "tagCls": "coral", "winner": true, "img": "brand-assets/box2.jpg", "desc": "保留参考图极强吸睛力的暖琥珀半透亚克力盒体，去除黑边并缩放至 90% 黄金安全框，升级柔润珠光奶白底色并提升照片通透度——放进 App Store 第 5 品类清一色蓝海里第一眼抓爆眼球。"}, {"id": "BOX-3", "title": "晴海亚克力盒（苹果精雕矢量）", "tag": "极简 29px 超清晰 · 100% 矢量", "tagCls": "sky", "winner": false, "img": "brand-assets/box3.jpg", "desc": "针对 29px 极小尺寸重绘的纯矢量精雕版：简化樱花与富士山笔触，避免小图噪点，搭配珊瑚/薄荷/暖金三色页签与半透蓝盒体，放大无限锐利。"}, {"id": "BRUSH-1", "title": "海蓝精修清扫刷 3D", "tag": "★ 3D 拟物质感 · 升级深海柔光底", "tagCls": "safe", "winner": true, "img": "brand-assets/brush1.jpg", "desc": "将原图偏刺眼的纯平面电光蓝底升级为高级深海钴蓝→晴空径向柔光渐变，主体微收至 90% Apple 安全区（彻底解决刷毛顶底、手柄贴右裁切的问题），保留令人愉悦的写实雪山与金色柔毛刷头质感。"}, {"id": "BRUSH-2", "title": "海蓝清扫刷（苹果精雕矢量）", "tag": "Apple Big Sur 精雕风 · 0 噪点", "tagCls": "nb", "winner": false, "img": "brand-assets/brush2.jpg", "desc": "将写实刷毛与雪山提炼为 Apple 精雕 3D 矢量风格，金属青箍与暖橙手柄光泽利落，缩到 44px / 29px 依然像苹果原生工具一样干净明快。"}, {"id": "BRUSH-3", "title": "冰白高定清扫刷（白底破圈）", "tag": "白底反相 · 跳出蓝海竞品", "tagCls": "coral", "winner": false, "img": "brand-assets/brush3.jpg", "desc": "把「雪山双叠照 + 珊瑚金毛刷 + 拂出小相片」搬到高定瓷白底色上，兼顾「一眼懂相册清理」与「在清一色蓝底竞品里瞬间跳出」两大优势。"}];
+  const COMPETITORS = [
+    { name: "Cleanup: Phone Storage Cleaner", sub: "经典电光蓝 + 四角星", bg: "linear-gradient(135deg,#257BFF,#00C4FF)", glyph: "✦" },
+    { name: "AI Cleaner: Clean Up Storage", sub: "深蓝底 + AI 字母图标", bg: "linear-gradient(135deg,#1D4ED8,#3B82F6)", glyph: "AI" },
+    { name: "CleanUp: Storage Cleaner", sub: "电光蓝 + 扫帚图标", bg: "linear-gradient(135deg,#2B65F5,#60A5FA)", glyph: "🧹" },
+    { name: "SwipeWipe: Photo Cleaner", sub: "深色叠层卡片图标", bg: "linear-gradient(135deg,#0F172A,#1E3A5F)", glyph: "⧉" },
+    { name: "Boost Cleaner - Clean Storage", sub: "蓝白盾牌 + 四角星", bg: "linear-gradient(135deg,#38BDF8,#2563EB)", glyph: "🛡" }
+  ];
+
+  let currentWP = "hs-light";
+  let currentName = "划净相册";
+  let selectedShelf = 0;
+
+  function renderHome() {
+    const hs = document.getElementById("homescreen");
+    hs.className = "homescreen " + currentWP;
+    hs.innerHTML = ICONS.map(ic => `
+      <div class="hs-app">
+        <div class="sq"><img src="${ic.img}" alt="${ic.title}"></div>
+        <span>${currentName}</span>
+        <div class="hs-tag">${ic.id}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderShelfChips() {
+    document.getElementById("shelfChips").innerHTML = ICONS.map((ic, idx) =>
+      `<button class="chip ${idx === selectedShelf ? "on" : ""}" onclick="pickShelf(${idx})">${ic.id} ${ic.title.split("（")[0]}</button>`
+    ).join("");
+  }
+
+  function renderShelf() {
+    const ours = ICONS[selectedShelf];
+    const isEn = /^[A-Za-z]/.test(currentName);
+    const title = isEn ? `${currentName}: Photo Cleaner & Organizer` : `${currentName} - 智能整理与相册清理`;
+    const sub = isEn ? "Clean duplicates, sort albums, free space" : "挑好片、归相簿、清重图、腾空间";
+    const rows = [
+      COMPETITORS[0],
+      COMPETITORS[1],
+      { ours: true, title, sub, img: ours.img, id: ours.id },
+      COMPETITORS[2],
+      COMPETITORS[3],
+      COMPETITORS[4]
+    ];
+    document.getElementById("shelfList").innerHTML = rows.map(r => r.ours ? `
+      <div class="shelf-row ours">
+        <div class="sq" style="width:48px;height:48px;"><img src="${r.img}" alt="${r.id}"></div>
+        <div class="shelf-meta">
+          <b>${r.title}</b>
+          <small>★ 当前选中（${r.id}） · ${r.sub}</small>
+        </div>
+        <span class="get-btn">获取</span>
+      </div>
+    ` : `
+      <div class="shelf-row">
+        <div class="comp-ic" style="background:${r.bg}">${r.glyph}</div>
+        <div class="shelf-meta">
+          <b>${r.name}</b>
+          <small>${r.sub}</small>
+        </div>
+        <span class="get-btn">获取</span>
+      </div>
+    `).join("");
+  }
+
+  function setWP(wp, el) {
+    currentWP = wp;
+    document.querySelectorAll("#wpChips .chip").forEach(c => c.classList.remove("on"));
+    el.classList.add("on");
+    renderHome();
+  }
+  function setAppName(name, el) {
+    currentName = name;
+    document.querySelectorAll("#nameChips .chip").forEach(c => c.classList.remove("on"));
+    el.classList.add("on");
+    renderHome();
+    renderShelf();
+  }
+  function pickShelf(idx) {
+    selectedShelf = idx;
+    renderShelfChips();
+    renderShelf();
+  }
+  function toggleDark() {
+    const dark = document.documentElement.classList.toggle("dark");
+    document.getElementById("mI").textContent = dark ? "☀︎" : "☾";
+    document.getElementById("mT").textContent = dark ? "浅色" : "深色";
+  }
+</script>
+</body>
+</html>
