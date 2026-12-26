@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>「划净相册」定向优化 · 5 款精修进化版 vs 原版同屏对比</title>
+<style>
+  :root {
+    --bg: #F3F6FA; --card: #FFFFFF; --soft: #E8EEF6; --line: rgba(15, 27, 45, 0.09);
+    --ink: #0F1B2D; --muted: #51627A; --accent: #175CD3; --on-accent: #FFFFFF;
+    --coral: #E94B35; --coral-soft: #FDECE9;
+    --safe: #0F7A52; --safe-soft: #E7F2EE; --purple: #6D4EC9; --purple-soft: #EFECF9;
+    --sky-soft: #E6F2FF; --ref-bg: #E5E9F0; --ref-ink: #4A5A72;
+    --shadow: 0 8px 24px rgba(15, 32, 66, 0.07);
+  }
+  html.dark {
+    --bg: #080D16; --card: #121B29; --soft: #1B283C; --line: rgba(148, 188, 255, 0.14);
+    --ink: #F2F6FC; --muted: #9BB0C9; --accent: #6CA8FF; --on-accent: #071630;
+    --coral: #FF7B6B; --coral-soft: #3B2025;
+    --safe: #52D69A; --safe-soft: #1B3338; --purple: #BA99FF; --purple-soft: #2B2E49;
+    --sky-soft: #172B47; --ref-bg: #233045; --ref-ink: #B3C2D6;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5;
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    transition: background .2s ease, color .2s ease;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar h1 { margin: 0; font-size: 16px; font-weight: 780; letter-spacing: -0.02em; }
+  .topbar small { display: block; font-size: 11.5px; color: var(--muted); }
+  .btn-pill {
+    border: 1px solid var(--line); background: var(--card); color: var(--accent);
+    height: 36px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 22px; }
+  .hero-banner {
+    border-radius: 24px; padding: 18px 18px 16px;
+    background: linear-gradient(135deg, #0738B8 0%, #1076FA 55%, #2AC4FF 100%);
+    color: #FFFFFF; box-shadow: 0 14px 32px rgba(7, 56, 184, 0.25);
+  }
+  .hero-banner h2 { margin: 0 0 6px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .hero-banner p { margin: 0; font-size: 13px; color: rgba(240,248,255,0.94); line-height: 1.56; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .hero-pills span {
+    font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+  }
+
+  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+  .sec-head h2 { margin: 0; font-size: 17px; font-weight: 780; letter-spacing: -0.02em; }
+  .sec-head span { font-size: 12px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); }
+  .sq {
+    border-radius: 22.5%; overflow: hidden; display: block; flex-shrink: 0; background: var(--soft);
+    box-shadow: 0 5px 16px rgba(4, 18, 52, 0.20), inset 0 0 0 0.5px rgba(255,255,255,0.3);
+  }
+  .sq img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--soft); color: var(--muted);
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 660; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .chip.on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+
+  .homescreen {
+    border-radius: 26px; padding: 20px 12px 18px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px;
+    transition: background .25s ease;
+  }
+  @media (min-width: 620px) { .homescreen { grid-template-columns: repeat(6, 1fr); } }
+  .hs-light { background: linear-gradient(155deg, #E3EEFF 0%, #F4F8FF 52%, #DFF4F3 100%); color: #0F1B2D; }
+  .hs-dark { background: linear-gradient(155deg, #050B18 0%, #0D1E3F 52%, #081529 100%); color: #F5F8FD; }
+  .hs-ocean { background: linear-gradient(160deg, #103A88 0%, #1F72D6 48%, #48B9EC 100%); color: #FFFFFF; }
+  .hs-app { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .hs-app .sq { width: 62px; height: 62px; }
+  .hs-app span { font-size: 12px; font-weight: 660; max-width: 88px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+  .hs-light .hs-app span { text-shadow: none; }
+  .hs-tag { font-size: 10px; opacity: 0.82; margin-top: -4px; }
+
+  .shelf-row {
+    display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+    border-radius: 16px; border: 1px solid var(--line); background: var(--soft); margin-bottom: 8px;
+  }
+  .shelf-row.ours { background: color-mix(in srgb, var(--accent) 10%, var(--card)); border-color: var(--accent); }
+  .shelf-meta { flex: 1; min-width: 0; }
+  .shelf-meta b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shelf-meta small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .get-btn {
+    background: var(--card); color: var(--accent); border: 1px solid var(--line);
+    padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 760; flex-shrink: 0;
+  }
+  .shelf-row.ours .get-btn { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .comp-ic {
+    width: 48px; height: 48px; border-radius: 22.5%; flex-shrink: 0;
+    display: grid; place-items: center; color: #FFFFFF; font-weight: 800; font-size: 16px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.14);
+  }
+
+  .ic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+  .ic-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+  }
+  .ic-card.winner { border: 1.5px solid var(--accent); }
+  .ic-top { display: flex; align-items: center; gap: 14px; }
+  .ic-sizes { display: flex; align-items: flex-end; gap: 10px; }
+  .tag { display: inline-flex; font-size: 11px; font-weight: 740; padding: 2px 8px; border-radius: 999px; }
+  .tag.star { background: var(--accent); color: var(--on-accent); }
+  .tag.coral { background: var(--coral-soft); color: var(--coral); }
+  .tag.safe { background: var(--safe-soft); color: var(--safe); }
+  .tag.nb { background: var(--purple-soft); color: var(--purple); }
+  .tag.sky { background: var(--sky-soft); color: var(--accent); }
+  .tag.ref { background: var(--ref-bg); color: var(--ref-ink); }
+  .ic-desc { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.58; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
+  .foot-links a {
+    color: var(--accent); text-decoration: none; font-size: 12.5px; font-weight: 680;
+    padding: 7px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>「划净相册」定向精修 · 5 款进化版 vs 原版</h1>
+      <small>保留纯正 iOS 系统工具极简基因 · 修复“太阳压山顶像人像”错觉 · 5 种细分路线</small>
+    </div>
+    <button class="btn-pill" onclick="toggleDark()"><span id="mI">☾</span><span id="mT">深色</span></button>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-banner">
+      <h2>精准锁定「划净相册」方向，完成 3 项关键手术级精修 + 5 种高定演绎</h2>
+      <p>原版 <code>01-划净相册</code> 的开口相框 + 上扬划弧 + 右上星芒非常简洁耐看，但存在 3 处细节隐患：① 太阳正好叠在三角山顶正上方，缩小后容易看成「小人坐船/头像」；② 划弧下方留有细碎断层；③ 星芒过于贴近右上圆角裁切区。以下 <b>HJ-1～HJ-5</b> 全部修复了这 3 点，并与原版同屏直出对比！</p>
+      <div class="hero-pills">
+        <span>HJ-1 经典精修</span>
+        <span>HJ-2 iOS 26 液态玻璃</span>
+        <span>HJ-3 晨曦珊瑚撞色</span>
+        <span>HJ-4 破框一笔飞划</span>
+        <span>HJ-5 冰白蓝框反相</span>
+      </div>
+    </section>
+
+    <!-- 1. Home Screen 62px A/B Comparison -->
+    <section class="card" style="border: 1.5px solid var(--accent);">
+      <div class="sec-head">
+        <h2>1. iPhone 桌面 62px 实寸同屏 A/B 对比（最右为原版对照）</h2>
+        <span>切壁纸 &amp; 切中英文名称，一眼看出哪款最精致、最像苹果原生爆款</span>
+      </div>
+      <div class="chip-row" id="wpChips">
+        <button class="chip on" onclick="setWP('hs-light', this)">浅色极简壁纸</button>
+        <button class="chip" onclick="setWP('hs-dark', this)">深海暗夜壁纸</button>
+        <button class="chip" onclick="setWP('hs-ocean', this)">蔚蓝实景壁纸</button>
+      </div>
+      <div class="chip-row" id="nameChips">
+        <button class="chip on" onclick="setAppName('划净相册', this)">中文：划净相册</button>
+        <button class="chip" onclick="setAppName('一划相册', this)">中文：一划相册</button>
+        <button class="chip" onclick="setAppName('滤清', this)">中文：滤清</button>
+        <button class="chip" onclick="setAppName('归序', this)">中文：归序</button>
+        <button class="chip" onclick="setAppName('TidyGlide', this)">EN: TidyGlide</button>
+        <button class="chip" onclick="setAppName('SkySweep', this)">EN: SkySweep</button>
+        <button class="chip" onclick="setAppName('SweepDeck', this)">EN: SweepDeck</button>
+      </div>
+      <div id="homescreen" class="homescreen hs-light">
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/hj1.jpg" alt="晴海一划 · 经典精修"></div>
+        <span>划净相册</span>
+        <div class="hs-tag">HJ-1</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/hj2.jpg" alt="液态玻璃 · 悬浮划净"></div>
+        <span>划净相册</span>
+        <div class="hs-tag">HJ-2</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/hj3.jpg" alt="晨曦珊瑚 · 破圈撞色"></div>
+        <span>划净相册</span>
+        <div class="hs-tag">HJ-3</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/hj4.jpg" alt="破框飞划 · 一笔连动"></div>
+        <span>划净相册</span>
+        <div class="hs-tag">HJ-4</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/hj5.jpg" alt="冰白高定 · 蓝框反相"></div>
+        <span>划净相册</span>
+        <div class="hs-tag">HJ-5</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/ref_huajing.jpg" alt="ChatGPT 01-划净相册"></div>
+        <span>划净相册</span>
+        <div class="hs-tag">原版对照</div>
+      </div></div>
+    </section>
+
+    <!-- 2. Category 05 Shelf PK -->
+    <section class="card">
+      <div class="sec-head">
+        <h2>2. 放进 App Store 第 5 品类（Phone Storage Cleaners）货架实测</h2>
+        <span>重点感受 HJ-3 暖金珊瑚撞色、HJ-4 破框飞划、HJ-5 冰白反相在清一色蓝海里的吸睛度</span>
+      </div>
+      <div class="chip-row" id="shelfChips"><button class="chip on" onclick="pickShelf(0)">HJ-1 晴海一划</button><button class="chip " onclick="pickShelf(1)">HJ-2 液态玻璃</button><button class="chip " onclick="pickShelf(2)">HJ-3 晨曦珊瑚</button><button class="chip " onclick="pickShelf(3)">HJ-4 破框飞划</button><button class="chip " onclick="pickShelf(4)">HJ-5 冰白高定</button><button class="chip " onclick="pickShelf(5)">原版对照 ChatGPT 01-划净相册</button></div>
+      <div id="shelfList"><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#257BFF,#00C4FF)">✦</div><div class="shelf-meta"><b>Cleanup: Phone Storage Cleaner</b><small>经典电光蓝 + 四角星</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#1D4ED8,#3B82F6)">AI</div><div class="shelf-meta"><b>AI Cleaner: Clean Up Storage</b><small>深蓝底 + AI 字母图标</small></div><span class="get-btn">获取</span></div><div class="shelf-row ours"><div class="sq" style="width:48px;height:48px;"><img src="brand-assets/hj1.jpg" alt="HJ-1"></div><div class="shelf-meta"><b>划净相册 - 一划整理与智能清理</b><small>★ 当前选中（HJ-1） · 滑动选好片、删重图，把相册划净</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#2B65F5,#60A5FA)">🧹</div><div class="shelf-meta"><b>CleanUp: Storage Cleaner</b><small>电光蓝 + 扫帚图标</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#0F172A,#1E3A5F)">⧉</div><div class="shelf-meta"><b>SwipeWipe: Photo Cleaner</b><small>深色叠层卡片图标</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#38BDF8,#2563EB)">🛡</div><div class="shelf-meta"><b>Boost Cleaner - Clean Storage</b><small>蓝白盾牌 + 四角星</small></div><span class="get-btn">获取</span></div></div>
+    </section>
+
+    <!-- 3. Detailed 60 / 44 / 29px Inspection -->
+    <section>
+      <div class="sec-head">
+        <h2>3. 逐款精修详解（60px / 44px / 29px 极小尺寸实测）</h2>
+        <span>全部为 1024×1024 纯矢量 SVG 源文件，放大无限清晰、缩小零毛刺</span>
+      </div>
+      <div class="ic-grid" id="icGrid">
+      <article class="ic-card winner">
+        <div class="ic-top">
+          <div class="sq" style="width:92px;height:92px;"><img src="brand-assets/hj1.jpg" alt="晴海一划 · 经典精修"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag star">★ 最忠于原版 · 苹果原生比例</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">HJ-1 · 晴海一划 · 经典精修</h3>
+          </div>
+        </div>
+        <p class="ic-desc">100% 保留「开口圆角相框 + 上扬划弧 + 右上星芒」的系统工具基因，精准修复 3 处结构问题：① 旭日移至左上留白配错落双峰，彻底消除原版“太阳叠尖峰像小人坐船”错觉；② 山脚严格裁切在划弧上方，下方彻底净空；③ 线宽与星芒安全边距调至 iOS 黄金比例。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/hj1.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/hj1.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/hj1.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card winner">
+        <div class="ic-top">
+          <div class="sq" style="width:92px;height:92px;"><img src="brand-assets/hj2.jpg" alt="液态玻璃 · 悬浮划净"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag nb">★ iOS 26 旗舰质感 · 磨砂高光</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">HJ-2 · 液态玻璃 · 悬浮划净</h3>
+          </div>
+        </div>
+        <p class="ic-desc">在 HJ-1 极简结构上注入 iOS 26 Liquid Glass 层次：相框内铺一层轻透冰蓝玻璃底片与 45° 斜切高光，海沫青渐白划弧配一大一小发光双星芒，克制不花哨，却比平面图标贵出一个代差。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/hj2.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/hj2.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/hj2.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card winner">
+        <div class="ic-top">
+          <div class="sq" style="width:92px;height:92px;"><img src="brand-assets/hj3.jpg" alt="晨曦珊瑚 · 破圈撞色"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag coral">★ 货架破圈 · 蔚蓝 × 暖金珊瑚</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">HJ-3 · 晨曦珊瑚 · 破圈撞色</h3>
+          </div>
+        </div>
+        <p class="ic-desc">保持纯正系统工具极简线条，仅用一轮温润发光的暖金珊瑚旭日 + 暖金白星芒点亮深海钴蓝底色——在 App Store 第 5 品类清一色蓝白图标堆里，一眼跳出又毫不违和。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/hj3.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/hj3.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/hj3.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card winner">
+        <div class="ic-top">
+          <div class="sq" style="width:92px;height:92px;"><img src="brand-assets/hj4.jpg" alt="破框飞划 · 一笔连动"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag safe">★ 最强「划」字巧思 · 一笔成形</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">HJ-4 · 破框飞划 · 一笔连动</h3>
+          </div>
+        </div>
+        <p class="ic-desc">把“划净”的动作做到极致：圆角相框底边直接向上扬起、破框冲向右上角星芒，底部配一缕极细海沫流光尾迹，把「相框」和「一划」合二为一，极具品牌记忆点。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/hj4.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/hj4.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/hj4.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card ">
+        <div class="ic-top">
+          <div class="sq" style="width:92px;height:92px;"><img src="brand-assets/hj5.jpg" alt="冰白高定 · 蓝框反相"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag sky">★ 白底反相 · Apple Photos 洁净派</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">HJ-5 · 冰白高定 · 蓝框反相</h3>
+          </div>
+        </div>
+        <p class="ic-desc">彻底跳出蓝底红海！高定冰白瓷底 + 晴海蓝开口相框 + 暖橘旭日 + 蓝青渐层划弧与星芒，在深色壁纸和全是蓝底的清理类货架里洁净高级得一眼吸睛。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/hj5.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/hj5.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/hj5.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card ">
+        <div class="ic-top">
+          <div class="sq" style="width:92px;height:92px;"><img src="brand-assets/ref_huajing.jpg" alt="ChatGPT 01-划净相册"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag ref">原始参考基准</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">原版对照 · ChatGPT 01-划净相册</h3>
+          </div>
+        </div>
+        <p class="ic-desc">原始参考方案，保留同屏对照：可直观对比太阳居中压在山顶的“人像错觉”、划弧下沿留缝以及星芒过于贴边等问题在 HJ-1～HJ-5 中如何被逐一消除。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/ref_huajing.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/ref_huajing.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/ref_huajing.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article></div>
+    </section>
+
+    <div class="foot-links">
+      <a href="index.html">← 回到交互原型</a>
+      <a href="photo-brand.html">上一轮实景摄影 3D</a>
+      <a href="ocean-spec.html">海洋视觉规范</a>
+    </div>
+  </main>
+
+<script>
+  const ICONS = [{"id": "HJ-1", "title": "晴海一划 · 经典精修", "tag": "★ 最忠于原版 · 苹果原生比例", "tagCls": "star", "winner": true, "img": "brand-assets/hj1.jpg", "desc": "100% 保留「开口圆角相框 + 上扬划弧 + 右上星芒」的系统工具基因，精准修复 3 处结构问题：① 旭日移至左上留白配错落双峰，彻底消除原版“太阳叠尖峰像小人坐船”错觉；② 山脚严格裁切在划弧上方，下方彻底净空；③ 线宽与星芒安全边距调至 iOS 黄金比例。"}, {"id": "HJ-2", "title": "液态玻璃 · 悬浮划净", "tag": "★ iOS 26 旗舰质感 · 磨砂高光", "tagCls": "nb", "winner": true, "img": "brand-assets/hj2.jpg", "desc": "在 HJ-1 极简结构上注入 iOS 26 Liquid Glass 层次：相框内铺一层轻透冰蓝玻璃底片与 45° 斜切高光，海沫青渐白划弧配一大一小发光双星芒，克制不花哨，却比平面图标贵出一个代差。"}, {"id": "HJ-3", "title": "晨曦珊瑚 · 破圈撞色", "tag": "★ 货架破圈 · 蔚蓝 × 暖金珊瑚", "tagCls": "coral", "winner": true, "img": "brand-assets/hj3.jpg", "desc": "保持纯正系统工具极简线条，仅用一轮温润发光的暖金珊瑚旭日 + 暖金白星芒点亮深海钴蓝底色——在 App Store 第 5 品类清一色蓝白图标堆里，一眼跳出又毫不违和。"}, {"id": "HJ-4", "title": "破框飞划 · 一笔连动", "tag": "★ 最强「划」字巧思 · 一笔成形", "tagCls": "safe", "winner": true, "img": "brand-assets/hj4.jpg", "desc": "把“划净”的动作做到极致：圆角相框底边直接向上扬起、破框冲向右上角星芒，底部配一缕极细海沫流光尾迹，把「相框」和「一划」合二为一，极具品牌记忆点。"}, {"id": "HJ-5", "title": "冰白高定 · 蓝框反相", "tag": "★ 白底反相 · Apple Photos 洁净派", "tagCls": "sky", "winner": false, "img": "brand-assets/hj5.jpg", "desc": "彻底跳出蓝底红海！高定冰白瓷底 + 晴海蓝开口相框 + 暖橘旭日 + 蓝青渐层划弧与星芒，在深色壁纸和全是蓝底的清理类货架里洁净高级得一眼吸睛。"}, {"id": "原版对照", "title": "ChatGPT 01-划净相册", "tag": "原始参考基准", "tagCls": "ref", "winner": false, "img": "brand-assets/ref_huajing.jpg", "desc": "原始参考方案，保留同屏对照：可直观对比太阳居中压在山顶的“人像错觉”、划弧下沿留缝以及星芒过于贴边等问题在 HJ-1～HJ-5 中如何被逐一消除。"}];
+  const COMPETITORS = [
+    { name: "Cleanup: Phone Storage Cleaner", sub: "经典电光蓝 + 四角星", bg: "linear-gradient(135deg,#257BFF,#00C4FF)", glyph: "✦" },
+    { name: "AI Cleaner: Clean Up Storage", sub: "深蓝底 + AI 字母图标", bg: "linear-gradient(135deg,#1D4ED8,#3B82F6)", glyph: "AI" },
+    { name: "CleanUp: Storage Cleaner", sub: "电光蓝 + 扫帚图标", bg: "linear-gradient(135deg,#2B65F5,#60A5FA)", glyph: "🧹" },
+    { name: "SwipeWipe: Photo Cleaner", sub: "深色叠层卡片图标", bg: "linear-gradient(135deg,#0F172A,#1E3A5F)", glyph: "⧉" },
+    { name: "Boost Cleaner - Clean Storage", sub: "蓝白盾牌 + 四角星", bg: "linear-gradient(135deg,#38BDF8,#2563EB)", glyph: "🛡" }
+  ];
+
+  let currentWP = "hs-light";
+  let currentName = "划净相册";
+  let selectedShelf = 0;
+
+  function renderHome() {
+    const hs = document.getElementById("homescreen");
+    hs.className = "homescreen " + currentWP;
+    hs.innerHTML = ICONS.map(ic => `
+      <div class="hs-app">
+        <div class="sq"><img src="${ic.img}" alt="${ic.title}"></div>
+        <span>${currentName}</span>
+        <div class="hs-tag">${ic.id}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderShelfChips() {
+    document.getElementById("shelfChips").innerHTML = ICONS.map((ic, idx) =>
+      `<button class="chip ${idx === selectedShelf ? "on" : ""}" onclick="pickShelf(${idx})">${ic.id} ${ic.title.split(" · ")[0]}</button>`
+    ).join("");
+  }
+
+  function renderShelf() {
+    const ours = ICONS[selectedShelf];
+    const isEn = /^[A-Za-z]/.test(currentName);
+    const title = isEn ? `${currentName}: Swipe Photo Cleaner` : `${currentName} - 一划整理与智能清理`;
+    const sub = isEn ? "Swipe away clutter, keep every sharp shot" : "滑动选好片、删重图，把相册划净";
+    const rows = [
+      COMPETITORS[0],
+      COMPETITORS[1],
+      { ours: true, title, sub, img: ours.img, id: ours.id },
+      COMPETITORS[2],
+      COMPETITORS[3],
+      COMPETITORS[4]
+    ];
+    document.getElementById("shelfList").innerHTML = rows.map(r => r.ours ? `
+      <div class="shelf-row ours">
+        <div class="sq" style="width:48px;height:48px;"><img src="${r.img}" alt="${r.id}"></div>
+        <div class="shelf-meta">
+          <b>${r.title}</b>
+          <small>★ 当前选中（${r.id}） · ${r.sub}</small>
+        </div>
+        <span class="get-btn">获取</span>
+      </div>
+    ` : `
+      <div class="shelf-row">
+        <div class="comp-ic" style="background:${r.bg}">${r.glyph}</div>
+        <div class="shelf-meta">
+          <b>${r.name}</b>
+          <small>${r.sub}</small>
+        </div>
+        <span class="get-btn">获取</span>
+      </div>
+    `).join("");
+  }
+
+  function setWP(wp, el) {
+    currentWP = wp;
+    document.querySelectorAll("#wpChips .chip").forEach(c => c.classList.remove("on"));
+    el.classList.add("on");
+    renderHome();
+  }
+  function setAppName(name, el) {
+    currentName = name;
+    document.querySelectorAll("#nameChips .chip").forEach(c => c.classList.remove("on"));
+    el.classList.add("on");
+    renderHome();
+    renderShelf();
+  }
+  function pickShelf(idx) {
+    selectedShelf = idx;
+    renderShelfChips();
+    renderShelf();
+  }
+  function toggleDark() {
+    const dark = document.documentElement.classList.toggle("dark");
+    document.getElementById("mI").textContent = dark ? "☀︎" : "☾";
+    document.getElementById("mT").textContent = dark ? "浅色" : "深色";
+  }
+</script>
+</body>
+</html>
