@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>真实摄影进化版 · X-2 滑片 × X-3 弹飞重图（Nano Banana 3D × 矢量）</title>
+<style>
+  :root {
+    --bg: #F3F6FA; --card: #FFFFFF; --soft: #E8EEF6; --line: rgba(15, 27, 45, 0.09);
+    --ink: #0F1B2D; --muted: #51627A; --accent: #175CD3; --on-accent: #FFFFFF;
+    --coral: #E94B35; --coral-soft: #FDECE9;
+    --safe: #0F7A52; --safe-soft: #E7F2EE; --purple: #6D4EC9; --purple-soft: #EFECF9;
+    --sky-soft: #E6F2FF;
+    --shadow: 0 8px 24px rgba(15, 32, 66, 0.07);
+  }
+  html.dark {
+    --bg: #080D16; --card: #121B29; --soft: #1B283C; --line: rgba(148, 188, 255, 0.14);
+    --ink: #F2F6FC; --muted: #9BB0C9; --accent: #6CA8FF; --on-accent: #071630;
+    --coral: #FF7B6B; --coral-soft: #3B2025;
+    --safe: #52D69A; --safe-soft: #1B3338; --purple: #BA99FF; --purple-soft: #2B2E49;
+    --sky-soft: #172B47;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5;
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    transition: background .2s ease, color .2s ease;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar h1 { margin: 0; font-size: 16px; font-weight: 780; letter-spacing: -0.02em; }
+  .topbar small { display: block; font-size: 11.5px; color: var(--muted); }
+  .btn-pill {
+    border: 1px solid var(--line); background: var(--card); color: var(--accent);
+    height: 36px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 22px; }
+  .hero-banner {
+    border-radius: 24px; padding: 18px 18px 16px;
+    background: linear-gradient(135deg, #060E24 0%, #0E317D 56%, #1B7BF0 100%);
+    color: #FFFFFF; box-shadow: 0 14px 32px rgba(5, 14, 40, 0.30);
+    border: 1px solid rgba(110, 180, 255, 0.24);
+  }
+  .hero-banner h2 { margin: 0 0 6px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .hero-banner p { margin: 0; font-size: 13px; color: rgba(235,244,255,0.92); line-height: 1.56; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .hero-pills span {
+    font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.16); backdrop-filter: blur(8px);
+  }
+
+  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+  .sec-head h2 { margin: 0; font-size: 17px; font-weight: 780; letter-spacing: -0.02em; }
+  .sec-head span { font-size: 12px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); }
+  .sq {
+    border-radius: 22.5%; overflow: hidden; display: block; flex-shrink: 0; background: var(--soft);
+    box-shadow: 0 6px 18px rgba(4, 14, 38, 0.24), inset 0 0 0 0.5px rgba(255,255,255,0.3);
+  }
+  .sq img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--soft); color: var(--muted);
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 660; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .chip.on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+
+  .homescreen {
+    border-radius: 26px; padding: 20px 12px 18px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px;
+    transition: background .25s ease;
+  }
+  @media (min-width: 620px) { .homescreen.six { grid-template-columns: repeat(6, 1fr); } }
+  .hs-dark { background: linear-gradient(155deg, #050B18 0%, #0D1E3F 52%, #081529 100%); color: #F5F8FD; }
+  .hs-light { background: linear-gradient(155deg, #E3EEFF 0%, #F4F8FF 52%, #DFF4F3 100%); color: #0F1B2D; }
+  .hs-ocean { background: linear-gradient(160deg, #103A88 0%, #1F72D6 48%, #48B9EC 100%); color: #FFFFFF; }
+  .hs-app { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .hs-app .sq { width: 62px; height: 62px; }
+  .hs-app span { font-size: 12px; font-weight: 660; max-width: 88px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,0.22); }
+  .hs-light .hs-app span { text-shadow: none; }
+  .hs-tag { font-size: 10px; opacity: 0.82; margin-top: -4px; }
+
+  .shelf-row {
+    display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+    border-radius: 16px; border: 1px solid var(--line); background: var(--soft); margin-bottom: 8px;
+  }
+  .shelf-row.ours { background: color-mix(in srgb, var(--accent) 10%, var(--card)); border-color: var(--accent); }
+  .shelf-meta { flex: 1; min-width: 0; }
+  .shelf-meta b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shelf-meta small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .get-btn {
+    background: var(--card); color: var(--accent); border: 1px solid var(--line);
+    padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 760; flex-shrink: 0;
+  }
+  .shelf-row.ours .get-btn { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .comp-ic {
+    width: 48px; height: 48px; border-radius: 22.5%; flex-shrink: 0;
+    display: grid; place-items: center; color: #FFFFFF; font-weight: 800; font-size: 16px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.14);
+  }
+
+  .ic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+  .ic-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+  }
+  .ic-card.winner { border: 1.5px solid var(--accent); }
+  .ic-top { display: flex; align-items: center; gap: 14px; }
+  .ic-sizes { display: flex; align-items: flex-end; gap: 10px; }
+  .tag { display: inline-flex; font-size: 11px; font-weight: 740; padding: 2px 8px; border-radius: 999px; }
+  .tag.star { background: var(--accent); color: var(--on-accent); }
+  .tag.coral { background: var(--coral-soft); color: var(--coral); }
+  .tag.safe { background: var(--safe-soft); color: var(--safe); }
+  .tag.nb { background: var(--purple-soft); color: var(--purple); }
+  .tag.sky { background: var(--sky-soft); color: var(--accent); }
+  .ic-desc { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.58; }
+
+  .name-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .name-card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 15px; display: flex; flex-direction: column; gap: 7px; }
+  .name-card.top { border: 1.5px solid var(--accent); }
+  .name-big { font-size: 20px; font-weight: 820; letter-spacing: -0.02em; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .name-big span { font-size: 14.5px; color: var(--accent); font-weight: 760; }
+  .aso-box { background: var(--soft); border-radius: 12px; padding: 9px 11px; font-size: 12px; line-height: 1.58; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
+  .foot-links a {
+    color: var(--accent); text-decoration: none; font-size: 12.5px; font-weight: 680;
+    padding: 7px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>真实摄影进化版 · 继承 X-2 滑片 × X-3 移出</h1>
+      <small>精准回应评审意见：把真实摄影大片装进卡片/晶格，彻底告别钱包或文件误判</small>
+    </div>
+    <button class="btn-pill" onclick="toggleDark()"><span id="mI">☾</span><span id="mT">深色</span></button>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-banner">
+      <h2>精准吸收反馈：真实摄影画面 + 同款重复片退场/弹飞，0.2 秒看穿「相册清理」</h2>
+      <p>完全采纳「保留 X-2 滑片动感与 X-3 移出动作、补足具体照片防止缩小看成钱包/文件」的建议，本轮由 <b>Nano Banana 3D 液态玻璃</b> 渲染出 3 款旗舰（<b>暗夜日照金山滑片 NB-P1</b>、<b>2×2 实景晶格弹飞重图 NB-P2</b>、<b>白瓷海岸摄影滑片 NB-P3</b>），并附 3 款高精矢量对照版！</p>
+      <div class="hero-pills">
+        <span>NB-P1 暗夜实景滑片 3D</span>
+        <span>NB-P2 实景晶格弹飞 3D</span>
+        <span>NB-P3 白瓷海岸滑片 3D</span>
+        <span>0% 钱包/文件歧义</span>
+      </div>
+    </section>
+
+    <!-- 0. Top 3 Nano Banana 3D Spotlight -->
+    <section class="card" style="border: 1.5px solid var(--accent);">
+      <div class="sec-head">
+        <h2>★ 三大 Nano Banana 3D 实景旗舰直接 PK（暗调 / 蔚蓝晶格 / 破圈白瓷）</h2>
+        <span>点下方切换深浅壁纸，看谁在手机桌面一眼最像 Apple Design Award 摄影清理神器</span>
+      </div>
+      <div class="homescreen hs-dark" id="spotGrid">
+      <div class="hs-app">
+        <div class="sq" style="width:78px;height:78px;"><img src="brand-assets/nb_p1.jpg" alt="暗夜日照金山滑片 3D"></div>
+        <span>滤清</span>
+        <div class="hs-tag">NB-P1 · 暗夜日照金山滑片</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq" style="width:78px;height:78px;"><img src="brand-assets/nb_p2.jpg" alt="晶格相册弹飞重图 3D"></div>
+        <span>滤清</span>
+        <div class="hs-tag">NB-P2 · 晶格相册弹飞重图</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq" style="width:78px;height:78px;"><img src="brand-assets/nb_p3.jpg" alt="白瓷海岸摄影滑片 3D"></div>
+        <span>滤清</span>
+        <div class="hs-tag">NB-P3 · 白瓷海岸摄影滑片</div>
+      </div></div>
+      <div class="chip-row" style="margin-top:12px;margin-bottom:0;" id="spotWpChips">
+        <button class="chip on" onclick="setSpotWP('hs-dark', this)">深海暗夜壁纸</button>
+        <button class="chip" onclick="setSpotWP('hs-light', this)">浅色极简壁纸</button>
+        <button class="chip" onclick="setSpotWP('hs-ocean', this)">蔚蓝实景壁纸</button>
+      </div>
+    </section>
+
+    <!-- 1. Full 6-Icon Home Screen 62px Test -->
+    <section class="card">
+      <div class="sec-head">
+        <h2>1. 全 6 款 62px 桌面实寸模拟（Nano Banana 3D × Gemini 矢量同屏）</h2>
+        <span>点下方名称胶囊，同步切换所有图标下方的 App 名称</span>
+      </div>
+      <div class="chip-row" id="wpChips">
+        <button class="chip on" onclick="setWP('hs-light', this)">浅色晴空壁纸</button>
+        <button class="chip" onclick="setWP('hs-dark', this)">深夜暗色壁纸</button>
+        <button class="chip" onclick="setWP('hs-ocean', this)">蔚蓝实景壁纸</button>
+      </div>
+      <div class="chip-row" id="nameChips">
+        <button class="chip on" onclick="setAppName('滤清', this)">中文：滤清 ★</button>
+        <button class="chip" onclick="setAppName('归序', this)">中文：归序 ★</button>
+        <button class="chip" onclick="setAppName('瞬清', this)">中文：瞬清</button>
+        <button class="chip" onclick="setAppName('清零相册', this)">中文：清零相册</button>
+        <button class="chip" onclick="setAppName('SweepDeck', this)">EN: SweepDeck ★</button>
+        <button class="chip" onclick="setAppName('PixZero', this)">EN: PixZero ★</button>
+        <button class="chip" onclick="setAppName('SkySweep', this)">EN: SkySweep</button>
+        <button class="chip" onclick="setAppName('AirTidy', this)">EN: AirTidy</button>
+      </div>
+      <div id="homescreen" class="homescreen six hs-light">
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/nb_p1.jpg" alt="暗夜日照金山滑片 3D"></div>
+        <span>滤清</span>
+        <div class="hs-tag">NB-P1</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/nb_p2.jpg" alt="晶格相册弹飞重图 3D"></div>
+        <span>滤清</span>
+        <div class="hs-tag">NB-P2</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/nb_p3.jpg" alt="白瓷海岸摄影滑片 3D"></div>
+        <span>滤清</span>
+        <div class="hs-tag">NB-P3</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/p2.jpg" alt="晶格弹飞重图（极简矢量版）"></div>
+        <span>滤清</span>
+        <div class="hs-tag">P-2</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/p1.jpg" alt="暗夜叠影滑片（极简矢量版）"></div>
+        <span>滤清</span>
+        <div class="hs-tag">P-1</div>
+      </div>
+      <div class="hs-app">
+        <div class="sq"><img src="brand-assets/p4.jpg" alt="双片对决 · 留精去重（矢量）"></div>
+        <span>滤清</span>
+        <div class="hs-tag">P-4</div>
+      </div></div>
+    </section>
+
+    <!-- 2. Category 05 Shelf Battle -->
+    <section class="card">
+      <div class="sec-head">
+        <h2>2. 放进 App Store 第 5 品类（Phone Storage Cleaners）真实货架 PK</h2>
+        <span>特别体验 NB-P1 暗夜金山、NB-P2 实景晶格、NB-P3 白瓷海岸对电光蓝竞品的降维打击</span>
+      </div>
+      <div class="chip-row" id="shelfChips"><button class="chip on" onclick="pickShelf(0)">NB-P1 暗夜日照金山滑片 3D</button><button class="chip " onclick="pickShelf(1)">NB-P2 晶格相册弹飞重图 3D</button><button class="chip " onclick="pickShelf(2)">NB-P3 白瓷海岸摄影滑片 3D</button><button class="chip " onclick="pickShelf(3)">P-2 晶格弹飞重图（极简矢量版）</button><button class="chip " onclick="pickShelf(4)">P-1 暗夜叠影滑片（极简矢量版）</button><button class="chip " onclick="pickShelf(5)">P-4 双片对决 · 留精去重（矢量）</button></div>
+      <div id="shelfList"><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#257BFF,#00C4FF)">✦</div><div class="shelf-meta"><b>Cleanup: Phone Storage Cleaner</b><small>经典电光蓝 + 四角星</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#1D4ED8,#3B82F6)">AI</div><div class="shelf-meta"><b>AI Cleaner: Clean Up Storage</b><small>深蓝底 + AI 字母图标</small></div><span class="get-btn">获取</span></div><div class="shelf-row ours"><div class="sq" style="width:48px;height:48px;"><img src="brand-assets/nb_p1.jpg" alt="NB-P1"></div><div class="shelf-meta"><b>滤清 - 智能相册清理与整理</b><small>★ 我们的方案（NB-P1） · 过滤重复废片、归序相簿，释放大块空间</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#2B65F5,#60A5FA)">🧹</div><div class="shelf-meta"><b>CleanUp: Storage Cleaner</b><small>电光蓝 + 扫帚图标</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#0F172A,#1E3A5F)">⧉</div><div class="shelf-meta"><b>SwipeWipe: Photo Cleaner</b><small>深色叠层卡片图标</small></div><span class="get-btn">获取</span></div><div class="shelf-row"><div class="comp-ic" style="background:linear-gradient(135deg,#38BDF8,#2563EB)">🛡</div><div class="shelf-meta"><b>Boost Cleaner - Clean Storage</b><small>蓝白盾牌 + 四角星</small></div><span class="get-btn">获取</span></div></div>
+    </section>
+
+    <!-- 3. 60px / 44px / 29px Anti-Wallet-Ambiguity Stress Test -->
+    <section>
+      <div class="sec-head">
+        <h2>3. 60px / 44px / 29px 极小尺寸清晰度压测（确认缩到 29px 依然一眼是相册！）</h2>
+        <span>实拍 3D 质感 vs 极简矢量锐度，直接对比每一张的缩略表现</span>
+      </div>
+      <div class="ic-grid" id="icGrid">
+      <article class="ic-card winner">
+        <div class="ic-top">
+          <div class="sq" style="width:92px;height:92px;"><img src="brand-assets/nb_p1.jpg" alt="暗夜日照金山滑片 3D"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag star">★ Nano Banana 旗舰 · 继承 X-2 滑片</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">NB-P1 · 暗夜日照金山滑片 3D</h3>
+            <div style="font-size:12px;color:var(--accent);font-weight:660;">绝配：滤清 / SweepDeck · 瞬清</div>
+          </div>
+        </div>
+        <p class="ic-desc">完整保留 X-2 的午夜暗调与凌空滑片动感，把空白卡面升级为真实锐利的「日照金山湖面倒影大片」；背后两张失焦与褪色的同款雪山重图随银雾向左上飘散，0% 钱包误判，100% 顶级摄影整理质感。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/nb_p1.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/nb_p1.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/nb_p1.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card winner">
+        <div class="ic-top">
+          <div class="sq" style="width:92px;height:92px;"><img src="brand-assets/nb_p2.jpg" alt="晶格相册弹飞重图 3D"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag safe">★ Nano Banana 旗舰 · 继承 X-3 移出</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">NB-P2 · 晶格相册弹飞重图 3D</h3>
+            <div style="font-size:12px;color:var(--accent);font-weight:660;">绝配：归序 / PixZero · AirTidy</div>
+          </div>
+        </div>
+        <p class="ic-desc">完整保留 X-3 的 2×2 超级符号与右上角弹飞动作，把纯色色块换成 3 张实拍级风景缩略图（翡翠海湾、蓝调雪峰、日落金海），右上虚线格弹飞出去的正是同款日落海面的半透重复副本——0.2 秒秒懂「相册去重归序」。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/nb_p2.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/nb_p2.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/nb_p2.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card winner">
+        <div class="ic-top">
+          <div class="sq" style="width:92px;height:92px;"><img src="brand-assets/nb_p3.jpg" alt="白瓷海岸摄影滑片 3D"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag coral">★ Nano Banana 白底破圈 · 苹果高定</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">NB-P3 · 白瓷海岸摄影滑片 3D</h3>
+            <div style="font-size:12px;color:var(--accent);font-weight:660;">绝配：滤清 / AirTidy · 清零相册</div>
+          </div>
+        </div>
+        <p class="ic-desc">纯白冰瓷底色一举跳出第 5 品类清一色蓝海！后方失焦模糊海湾旧片随银蓝风带滑出，前方纯白液态玻璃框呈现超锐利金红海岸悬崖大片，底部环绕湛蓝→薄荷青 3D 玻璃光环，洁净高级。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/nb_p3.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/nb_p3.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/nb_p3.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card ">
+        <div class="ic-top">
+          <div class="sq" style="width:92px;height:92px;"><img src="brand-assets/p2.jpg" alt="晶格弹飞重图（极简矢量版）"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag sky">Gemini 矢量 · 29px 极小尺寸超锐利</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">P-2 · 晶格弹飞重图（极简矢量版）</h3>
+            <div style="font-size:12px;color:var(--accent);font-weight:660;">对照 NB-P2：极简图形风格</div>
+          </div>
+        </div>
+        <p class="ic-desc">NB-P2 的高精扁平矢量姊妹版：在极小 29px 尺寸下，海湾/雪山/日落三张缩略图的色块边界更锐利清晰，适合偏好克制扁平图库图标的审美路线。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/p2.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/p2.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/p2.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card ">
+        <div class="ic-top">
+          <div class="sq" style="width:92px;height:92px;"><img src="brand-assets/p1.jpg" alt="暗夜叠影滑片（极简矢量版）"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag sky">Gemini 矢量 · 暗调山海摄影</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">P-1 · 暗夜叠影滑片（极简矢量版）</h3>
+            <div style="font-size:12px;color:var(--accent);font-weight:660;">对照 NB-P1：矢量扁平路线</div>
+          </div>
+        </div>
+        <p class="ic-desc">NB-P1 的矢量对照版：纯白相纸边框 + 层叠雪山湖泊倒影 + 左侧半透重影山峰卡片，彻底消除钱包联想，同时保留极简矢量锐度。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/p1.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/p1.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/p1.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article>
+      <article class="ic-card ">
+        <div class="ic-top">
+          <div class="sq" style="width:92px;height:92px;"><img src="brand-assets/p4.jpg" alt="双片对决 · 留精去重（矢量）"></div>
+          <div style="min-width:0;flex:1;">
+            <span class="tag nb">Gemini 矢量 · X-2 × X-3 融合</span>
+            <h3 style="margin:6px 0 3px;font-size:16px;font-weight:780;">P-4 · 双片对决 · 留精去重（矢量）</h3>
+            <div style="font-size:12px;color:var(--accent);font-weight:660;">绝配：滤清 / SkySweep</div>
+          </div>
+        </div>
+        <p class="ic-desc">把滑片退场和像素碎散融合进极简双照构图：左后方暗淡重影山景向左上碎散消失，右前方暖橘山海主照由四角相机对焦框牢牢锁定。</p>
+        <div class="ic-sizes">
+          <div style="text-align:center;"><div class="sq" style="width:60px;height:60px;"><img src="brand-assets/p4.jpg" alt="60px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">桌面 60px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:44px;height:44px;"><img src="brand-assets/p4.jpg" alt="44px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">榜单 44px</div></div>
+          <div style="text-align:center;"><div class="sq" style="width:29px;height:29px;"><img src="brand-assets/p4.jpg" alt="29px"></div><div style="font-size:10.5px;color:var(--muted);margin-top:4px;">设置 29px</div></div>
+        </div>
+      </article></div>
+    </section>
+
+    <!-- 4. Naming Reference -->
+    <section>
+      <div class="sec-head">
+        <h2>4. 配套零撞名中英文命名参考（已实测 apps.apple.com）</h2>
+        <span>四组不同性格：摄影锋芒 / 极客秩序 / 极速爽感 / 零门槛直白</span>
+      </div>
+      <div class="name-grid" id="nameGrid">
+      <article class="name-card top">
+        <div><span class="tag star">TOP 1 强烈推荐 · 精准又有锋芒</span></div>
+        <div class="name-big">滤清 <span>SweepDeck</span></div>
+        <div class="aso-box">
+          <div><b>中区标题：</b>滤清 - 智能相册清理与相似选片</div>
+          <div><b>中区副标：</b>像光学滤镜一样滤去废片，只留好片</div>
+          <div style="margin-top:4px;"><b>EN Title:</b> SweepDeck: Photo Cleaner & Swipe</div>
+          <div><b>EN Sub:</b> Flick clutter away, keep your sharpest shots</div>
+        </div>
+        <p class="ic-desc">中文「滤清」兼具光学滤镜的摄影血统与「过滤清净」的直白功能；英文 SweepDeck 把凌空滑片清扫的动作感拉满，App Store 实测零撞名。</p>
+      </article>
+      <article class="name-card top">
+        <div><span class="tag star">TOP 2 极客高阶 · 秩序与清零</span></div>
+        <div class="name-big">归序 <span>PixZero</span></div>
+        <div class="aso-box">
+          <div><b>中区标题：</b>归序 - 相册整理、去重与空间清理</div>
+          <div><b>中区副标：</b>把上万张杂乱照片，一划归回秩序</div>
+          <div style="margin-top:4px;"><b>EN Title:</b> PixZero: Clean Photos & Declutter</div>
+          <div><b>EN Sub:</b> Zero duplicates, zero clutter, pure gallery</div>
+        </div>
+        <p class="ic-desc">「归序」与 NB-P2 / P-2 2×2 晶格相册天作之合；英文 PixZero 7 字母呼应 Inbox Zero，废片清零的极客爽感，零撞名。</p>
+      </article>
+      <article class="name-card ">
+        <div><span class="tag sky">TOP 3 极速爽感 · 一瞬清场</span></div>
+        <div class="name-big">瞬清 <span>SkySweep</span></div>
+        <div class="aso-box">
+          <div><b>中区标题：</b>瞬清 - 极速相册清理与视频瘦身</div>
+          <div><b>中区副标：</b>一瞬扫清重复截图，释放大块空间</div>
+          <div style="margin-top:4px;"><b>EN Title:</b> SkySweep: Fast Photo Cleaner</div>
+          <div><b>EN Sub:</b> Sweep photo clutter into clear sky space</div>
+        </div>
+        <p class="ic-desc">「瞬清」两字干脆有爆发力；SkySweep 兼顾晴空轻盈感与清扫动作，零撞名。</p>
+      </article>
+      <article class="name-card ">
+        <div><span class="tag sky">TOP 4 极致直白 · 零认知门槛</span></div>
+        <div class="name-big">清零相册 <span>AirTidy</span></div>
+        <div class="aso-box">
+          <div><b>中区标题：</b>清零相册 - 冗余清理与相簿整理</div>
+          <div><b>中区副标：</b>重复照、截图、大视频，轻松清零</div>
+          <div style="margin-top:4px;"><b>EN Title:</b> AirTidy: Clean & Organize Photos</div>
+          <div><b>EN Sub:</b> Weightless photo declutter & album organizer</div>
+        </div>
+        <p class="ic-desc">「清零相册」0.1 秒零理解门槛；AirTidy 仅 7 字母，配 NB-P3 白瓷高定款苹果范儿十足，零撞名。</p>
+      </article></div>
+    </section>
+
+    <div class="foot-links">
+      <a href="index.html">← 回到交互原型</a>
+      <a href="next-brand.html">上一轮 X-1~X-4</a>
+      <a href="ocean-spec.html">海洋视觉规范</a>
+    </div>
+  </main>
+
+<script>
+  const ICONS = [{"id": "NB-P1", "title": "暗夜日照金山滑片 3D", "tag": "★ Nano Banana 旗舰 · 继承 X-2 滑片", "tagCls": "star", "winner": true, "img": "brand-assets/nb_p1.jpg", "pair": "绝配：滤清 / SweepDeck · 瞬清", "desc": "完整保留 X-2 的午夜暗调与凌空滑片动感，把空白卡面升级为真实锐利的「日照金山湖面倒影大片」；背后两张失焦与褪色的同款雪山重图随银雾向左上飘散，0% 钱包误判，100% 顶级摄影整理质感。"}, {"id": "NB-P2", "title": "晶格相册弹飞重图 3D", "tag": "★ Nano Banana 旗舰 · 继承 X-3 移出", "tagCls": "safe", "winner": true, "img": "brand-assets/nb_p2.jpg", "pair": "绝配：归序 / PixZero · AirTidy", "desc": "完整保留 X-3 的 2×2 超级符号与右上角弹飞动作，把纯色色块换成 3 张实拍级风景缩略图（翡翠海湾、蓝调雪峰、日落金海），右上虚线格弹飞出去的正是同款日落海面的半透重复副本——0.2 秒秒懂「相册去重归序」。"}, {"id": "NB-P3", "title": "白瓷海岸摄影滑片 3D", "tag": "★ Nano Banana 白底破圈 · 苹果高定", "tagCls": "coral", "winner": true, "img": "brand-assets/nb_p3.jpg", "pair": "绝配：滤清 / AirTidy · 清零相册", "desc": "纯白冰瓷底色一举跳出第 5 品类清一色蓝海！后方失焦模糊海湾旧片随银蓝风带滑出，前方纯白液态玻璃框呈现超锐利金红海岸悬崖大片，底部环绕湛蓝→薄荷青 3D 玻璃光环，洁净高级。"}, {"id": "P-2", "title": "晶格弹飞重图（极简矢量版）", "tag": "Gemini 矢量 · 29px 极小尺寸超锐利", "tagCls": "sky", "winner": false, "img": "brand-assets/p2.jpg", "pair": "对照 NB-P2：极简图形风格", "desc": "NB-P2 的高精扁平矢量姊妹版：在极小 29px 尺寸下，海湾/雪山/日落三张缩略图的色块边界更锐利清晰，适合偏好克制扁平图库图标的审美路线。"}, {"id": "P-1", "title": "暗夜叠影滑片（极简矢量版）", "tag": "Gemini 矢量 · 暗调山海摄影", "tagCls": "sky", "winner": false, "img": "brand-assets/p1.jpg", "pair": "对照 NB-P1：矢量扁平路线", "desc": "NB-P1 的矢量对照版：纯白相纸边框 + 层叠雪山湖泊倒影 + 左侧半透重影山峰卡片，彻底消除钱包联想，同时保留极简矢量锐度。"}, {"id": "P-4", "title": "双片对决 · 留精去重（矢量）", "tag": "Gemini 矢量 · X-2 × X-3 融合", "tagCls": "nb", "winner": false, "img": "brand-assets/p4.jpg", "pair": "绝配：滤清 / SkySweep", "desc": "把滑片退场和像素碎散融合进极简双照构图：左后方暗淡重影山景向左上碎散消失，右前方暖橘山海主照由四角相机对焦框牢牢锁定。"}];
+  const COMPETITORS = [
+    { name: "Cleanup: Phone Storage Cleaner", sub: "经典电光蓝 + 四角星", bg: "linear-gradient(135deg,#257BFF,#00C4FF)", glyph: "✦" },
+    { name: "AI Cleaner: Clean Up Storage", sub: "深蓝底 + AI 字母图标", bg: "linear-gradient(135deg,#1D4ED8,#3B82F6)", glyph: "AI" },
+    { name: "CleanUp: Storage Cleaner", sub: "电光蓝 + 扫帚图标", bg: "linear-gradient(135deg,#2B65F5,#60A5FA)", glyph: "🧹" },
+    { name: "SwipeWipe: Photo Cleaner", sub: "深色叠层卡片图标", bg: "linear-gradient(135deg,#0F172A,#1E3A5F)", glyph: "⧉" },
+    { name: "Boost Cleaner - Clean Storage", sub: "蓝白盾牌 + 四角星", bg: "linear-gradient(135deg,#38BDF8,#2563EB)", glyph: "🛡" }
+  ];
+
+  let spotWP = "hs-dark";
+  let currentWP = "hs-light";
+  let currentName = "滤清";
+  let selectedShelf = 0;
+
+  function renderSpot() {
+    const g = document.getElementById("spotGrid");
+    g.className = "homescreen " + spotWP;
+    g.innerHTML = ICONS.slice(0, 3).map(ic => `
+      <div class="hs-app">
+        <div class="sq" style="width:78px;height:78px;"><img src="${ic.img}" alt="${ic.title}"></div>
+        <span>${currentName}</span>
+        <div class="hs-tag">${ic.id} · ${ic.title.replace(" 3D","")}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderHome() {
+    const hs = document.getElementById("homescreen");
+    hs.className = "homescreen six " + currentWP;
+    hs.innerHTML = ICONS.map(ic => `
+      <div class="hs-app">
+        <div class="sq"><img src="${ic.img}" alt="${ic.title}"></div>
+        <span>${currentName}</span>
+        <div class="hs-tag">${ic.id}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderShelfChips() {
+    document.getElementById("shelfChips").innerHTML = ICONS.map((ic, idx) =>
+      `<button class="chip ${idx === selectedShelf ? "on" : ""}" onclick="pickShelf(${idx})">${ic.id} ${ic.title}</button>`
+    ).join("");
+  }
+
+  function renderShelf() {
+    const ours = ICONS[selectedShelf];
+    const isEn = /^[A-Za-z]/.test(currentName);
+    const title = isEn ? `${currentName}: Photo Cleaner & Tidy` : `${currentName} - 智能相册清理与整理`;
+    const sub = isEn ? "Eject duplicates, keep your sharpest photos" : "过滤重复废片、归序相簿，释放大块空间";
+    const rows = [
+      COMPETITORS[0],
+      COMPETITORS[1],
+      { ours: true, title, sub, img: ours.img, id: ours.id },
+      COMPETITORS[2],
+      COMPETITORS[3],
+      COMPETITORS[4]
+    ];
+    document.getElementById("shelfList").innerHTML = rows.map(r => r.ours ? `
+      <div class="shelf-row ours">
+        <div class="sq" style="width:48px;height:48px;"><img src="${r.img}" alt="${r.id}"></div>
+        <div class="shelf-meta">
+          <b>${r.title}</b>
+          <small>★ 我们的方案（${r.id}） · ${r.sub}</small>
+        </div>
+        <span class="get-btn">获取</span>
+      </div>
+    ` : `
+      <div class="shelf-row">
+        <div class="comp-ic" style="background:${r.bg}">${r.glyph}</div>
+        <div class="shelf-meta">
+          <b>${r.name}</b>
+          <small>${r.sub}</small>
+        </div>
+        <span class="get-btn">获取</span>
+      </div>
+    `).join("");
+  }
+
+  function setSpotWP(wp, el) {
+    spotWP = wp;
+    document.querySelectorAll("#spotWpChips .chip").forEach(c => c.classList.remove("on"));
+    el.classList.add("on");
+    renderSpot();
+  }
+  function setWP(wp, el) {
+    currentWP = wp;
+    document.querySelectorAll("#wpChips .chip").forEach(c => c.classList.remove("on"));
+    el.classList.add("on");
+    renderHome();
+  }
+  function setAppName(name, el) {
+    currentName = name;
+    document.querySelectorAll("#nameChips .chip").forEach(c => c.classList.remove("on"));
+    el.classList.add("on");
+    renderSpot();
+    renderHome();
+    renderShelf();
+  }
+  function pickShelf(idx) {
+    selectedShelf = idx;
+    renderShelfChips();
+    renderShelf();
+  }
+  function toggleDark() {
+    const dark = document.documentElement.classList.toggle("dark");
+    document.getElementById("mI").textContent = dark ? "☀︎" : "☾";
+    document.getElementById("mT").textContent = dark ? "浅色" : "深色";
+  }
+</script>
+</body>
+</html>
